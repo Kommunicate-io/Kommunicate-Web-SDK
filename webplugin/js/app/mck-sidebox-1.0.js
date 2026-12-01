@@ -6447,6 +6447,9 @@ const firstVisibleMsg = {
                                     ) {
                                         return item.userId == conversationAssignee;
                                     })[0];
+                                    mckMessageService.setConversationAssigneeRole(
+                                        conversationAssigneeDetails
+                                    );
                                 }
                                 // Setting Online and Offline status for the agent to whom the conversation is assigned to.
                                 if (data.userDetails.length > 0 && data.groupFeeds.length > 0) {
@@ -6663,14 +6666,17 @@ const firstVisibleMsg = {
                 );
                 _this.processOnlineStatusChange(tabId, data, updateConversationHeaderParams);
             };
+            _this.setConversationAssigneeRole = function (conversationAssigneeDetails) {
+                CURRENT_GROUP_DATA.isConversationAssigneeBot =
+                    conversationAssigneeDetails?.roleType ===
+                    KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.BOT;
+            };
             _this.processOnlineStatusChange = function (
                 tabId,
                 conversationAssigneeDetails,
                 updateConversationHeaderParams
             ) {
-                CURRENT_GROUP_DATA.isConversationAssigneeBot =
-                    conversationAssigneeDetails?.roleType ===
-                    KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.BOT;
+                _this.setConversationAssigneeRole(conversationAssigneeDetails);
                 mckMessageService.getUserAvailabilityStatus(
                     conversationAssigneeDetails,
                     function (data) {
