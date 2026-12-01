@@ -4184,6 +4184,14 @@ const firstVisibleMsg = {
                 return !!teamSettings && teamSettings.awayMessageEnabled !== false;
             };
 
+            const shouldShowOutOfHoursBanner = function (teamSettings) {
+                return (
+                    _this.isOutOfHoursBannerEnabled(teamSettings) &&
+                    CURRENT_GROUP_DATA.isConversationAssigneeBot === false &&
+                    !_this.isWithinBusinessHours(teamSettings)
+                );
+            };
+
             // Same rule as the server (WaitingQueue): only a missing map means the
             // team uses the default team's hours.
             const hasOwnBusinessHours = function (team) {
@@ -4230,11 +4238,7 @@ const firstVisibleMsg = {
                             INIT_APP_DATA
                         );
                         BUSINESS_HOUR_SETTING = teamSettings;
-                        if (
-                            isBusinessHourAvailable &&
-                            _this.isOutOfHoursBannerEnabled(teamSettings) &&
-                            !_this.isWithinBusinessHours(teamSettings)
-                        ) {
+                        if (isBusinessHourAvailable && shouldShowOutOfHoursBanner(teamSettings)) {
                             kommunicateCommons.show($mck_business_hours_box);
                             $mck_business_hours_box.text(
                                 teamSettings.message || MCK_LABELS['business-hour.msg']
@@ -4263,18 +4267,16 @@ const firstVisibleMsg = {
                 if (!$mck_business_hours_box || !$mck_business_hours_box.length) {
                     return;
                 }
-                let isBusinessHour =
-                    !_this.isOutOfHoursBannerEnabled(BUSINESS_HOUR_SETTING) ||
-                    _this.isWithinBusinessHours(BUSINESS_HOUR_SETTING);
+                const shouldShowBanner = shouldShowOutOfHoursBanner(BUSINESS_HOUR_SETTING);
                 // The box always carries `vis` or `n-vis`, so check the actual visibility
                 // (checking for any class never let the timer hide the banner).
                 const isBannerVisible = $mck_business_hours_box.hasClass('vis');
 
                 // Show/hide banner based on business hours
-                if (isBusinessHour) {
-                    isBannerVisible && hideBanner();
-                } else {
+                if (shouldShowBanner) {
                     !isBannerVisible && showBanner();
+                } else {
+                    isBannerVisible && hideBanner();
                 }
 
                 function showBanner() {
@@ -6637,8 +6639,6 @@ const firstVisibleMsg = {
                 data.displayName && (updateConversationHeaderParams.name = data.displayName);
                 data.imageLink && (updateConversationHeaderParams.imageUrl = data.imageLink);
                 CURRENT_GROUP_DATA.conversationAssignee = data && data.userId;
-                CURRENT_GROUP_DATA.isConversationAssigneeBot =
-                    data?.roleType === KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.BOT;
                 if (data.roleType === KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.BOT) {
                     updateConversationHeaderParams.availabilityStatus =
                         KommunicateConstants.AVAILABILITY_STATUS.ONLINE;
@@ -6668,6 +6668,9 @@ const firstVisibleMsg = {
                 conversationAssigneeDetails,
                 updateConversationHeaderParams
             ) {
+                CURRENT_GROUP_DATA.isConversationAssigneeBot =
+                    conversationAssigneeDetails?.roleType ===
+                    KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.BOT;
                 mckMessageService.getUserAvailabilityStatus(
                     conversationAssigneeDetails,
                     function (data) {
@@ -7615,7 +7618,6 @@ const firstVisibleMsg = {
                               ...CURRENT_GROUP_DATA,
                               CHAR_CHECK: false,
                               TOKENIZE_RESPONSE: false,
-                              isConversationAssigneeBot: false,
                           });
                     KommunicateUI.isFAQPrimaryCTA() && kommunicateCommons.show('#km-faq');
                     mckMessageLayout.addStaticMessage();
@@ -11005,7 +11007,6 @@ const firstVisibleMsg = {
                         CURRENT_GROUP_DATA.CHAR_CHECK && _this.disableSendButton(true);
                         CURRENT_GROUP_DATA.TOKENIZE_RESPONSE = res?.generativeResponse || false;
                         CURRENT_GROUP_DATA.BOT_DETAILS_LANGUAGE_CODE = res?.languageCode || '';
-                        CURRENT_GROUP_DATA.isConversationAssigneeBot = true;
                         CURRENT_GROUP_DATA.answerFeedback = getAnswerFeedbackSetting(
                             appOptions,
                             res
@@ -11014,7 +11015,6 @@ const firstVisibleMsg = {
                     },
                     error: function () {
                         CURRENT_GROUP_DATA.CHAR_CHECK = false;
-                        CURRENT_GROUP_DATA.isConversationAssigneeBot = false;
                         CURRENT_GROUP_DATA.answerFeedback = false;
                         CURRENT_GROUP_DATA.isDialogflowCXBot = false;
                         _this.removeWarningsFromTextBox();
