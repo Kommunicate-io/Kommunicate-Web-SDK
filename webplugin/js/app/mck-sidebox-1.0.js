@@ -4186,6 +4186,7 @@ const firstVisibleMsg = {
 
             const shouldShowOutOfHoursBanner = function (teamSettings) {
                 return (
+                    !!$mck_msg_inner.data('mck-id') &&
                     _this.isOutOfHoursBannerEnabled(teamSettings) &&
                     CURRENT_GROUP_DATA.isConversationAssigneeBot === false &&
                     !_this.isWithinBusinessHours(teamSettings)
