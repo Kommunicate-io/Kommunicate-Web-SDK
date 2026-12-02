@@ -6447,9 +6447,6 @@ const firstVisibleMsg = {
                                     ) {
                                         return item.userId == conversationAssignee;
                                     })[0];
-                                    mckMessageService.setConversationAssigneeRole(
-                                        conversationAssigneeDetails
-                                    );
                                 }
                                 // Setting Online and Offline status for the agent to whom the conversation is assigned to.
                                 if (data.userDetails.length > 0 && data.groupFeeds.length > 0) {
@@ -6481,6 +6478,10 @@ const firstVisibleMsg = {
                                             updateConversationHeaderParams
                                         );
                                     } else {
+                                        conversationAssigneeDetails &&
+                                            mckMessageService.setConversationAssigneeRole(
+                                                conversationAssigneeDetails
+                                            );
                                         mckMessageService.updateConversationHeader(
                                             updateConversationHeaderParams
                                         );
