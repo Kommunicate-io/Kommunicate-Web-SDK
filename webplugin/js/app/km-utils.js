@@ -1246,14 +1246,20 @@ KommunicateUtils = {
     normalizeMarkdown: function (text) {
         return text
             .replace(/\r\n/g, '\n') // Normalize line endings
-            .split('\n')
-            .map((line) =>
-                line
-                    .replace(/^(\s*\d+)([.)])(\s+)/, '$1\\$2$3')
-                    .replace(/^\s*-\s*/, '- ')
-                    .trimEnd()
-            ) // Trim right-side spaces
-            .filter((line) => line !== '') // Remove empty lines
+            .split(/\n\s*\n/)
+            .map((block) =>
+                block
+                    .split('\n')
+                    .map((line) =>
+                        line
+                            .replace(/^(\s*\d+)([.)])(\s+)/, '$1\\$2$3')
+                            .replace(/^\s*-\s*/, '- ')
+                            .trimEnd()
+                    ) // Trim right-side spaces
+                    .filter((line) => line !== '') // Remove empty lines
+                    .join('\n')
+            )
+            .filter((block) => block !== '')
             .join('\n\n');
     },
 
@@ -1269,7 +1275,7 @@ KommunicateUtils = {
         }
 
         const normalized = KommunicateUtils.normalizeMarkdown(text);
-        return window.DOMPurify.sanitize(marked.parse(normalized.trim()), {
+        return window.DOMPurify.sanitize(marked.parse(normalized.trim(), { breaks: true }), {
             ALLOWED_TAGS: KM_ALLOWED_TAGS,
             ALLOWED_ATTR: KM_ALLOWED_ATTR,
             WHOLE_DOCUMENT: true,
