@@ -581,9 +581,15 @@ KommunicateUtils = {
     normalizeMarkdown: function (text) {
         return text
             .replace(/\r\n/g, '\n') // Normalize line endings
-            .split('\n')
-            .map((line) => line.replace(/^\s*-\s*/, '- ').trimEnd()) // Trim right-side spaces
-            .filter((line) => line !== '') // Remove empty lines
+            .split(/\n\s*\n/)
+            .map((block) =>
+                block
+                    .split('\n')
+                    .map((line) => line.replace(/^\s*-\s*/, '- ').trimEnd()) // Trim right-side spaces
+                    .filter((line) => line !== '') // Remove empty lines
+                    .join('\n')
+            )
+            .filter((block) => block !== '')
             .join('\n\n');
     },
 

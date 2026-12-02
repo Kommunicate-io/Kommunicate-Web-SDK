@@ -8879,7 +8879,7 @@ const firstVisibleMsg = {
                         } else {
                             const normalized = KommunicateUtils.normalizeMarkdown(emoji_template);
                             emoji_template = window.DOMPurify.sanitize(
-                                marked.parse(normalized.trim()),
+                                marked.parse(normalized.trim(), { breaks: true }),
                                 {
                                     ALLOWED_TAGS: KM_ALLOWED_TAGS,
                                     ALLOWED_ATTR: KM_ALLOWED_ATTR,

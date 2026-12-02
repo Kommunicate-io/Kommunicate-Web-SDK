@@ -291,6 +291,11 @@
     margin: 0;
 }
 
+.mck-sidebox .mck-msg-content .mck-text-msg-left p + p,
+.mck-sidebox .mck-msg-content .mck-text-msg-right p + p {
+    margin-top: 10px;
+}
+
 .mck-sidebox b,
 .mck-sidebox strong {
     font-weight: 700;
