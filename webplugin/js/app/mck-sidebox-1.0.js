@@ -12766,7 +12766,8 @@ const firstVisibleMsg = {
                             }
                             KommunicateUI.handleConversationBanner();
                             resp && resp.message && KommunicateUI.handleWaitingQueueMessage();
-                            mckMessageService.handleBusinessHours();
+                            resp.message.groupId == tabId &&
+                                mckMessageService.handleBusinessHours();
                         }
                         if (
                             kommunicateCommons.isObject(resp.message) &&
