@@ -492,6 +492,10 @@ body.km-container-mode.km-container-mode--hide-controls .km-bottom-tab.km-bottom
     margin: 0;
 }
 
+.mck-sidebox .mck-msg-content .mck-text-msg-left p + p {
+    margin-top: 8px;
+}
+
 .mck-sidebox b,
 .mck-sidebox strong {
     font-weight: 700;
