@@ -1,14 +1,10 @@
-// Offline ticket form (km-offline-ticket-form.js) and the note shown instead of the
-// composer in ticket conversations.
 $km-ticket-border: #eaecf0;
 $km-ticket-text: #344054;
 $km-ticket-muted: #475467;
 $km-ticket-error: #d92d20;
 $km-ticket-input-border: #d0d5dd;
 
-// Spans the conversation screen below the header (top is set from the header height in
-// km-offline-ticket-form.js). Transparent and click-through, so the chat above the sheet
-// stays visible and scrollable.
+// click-through so the chat above the sheet stays scrollable
 .km-offline-ticket-panel {
     position: absolute;
     right: 0;
@@ -20,7 +16,6 @@ $km-ticket-input-border: #d0d5dd;
     pointer-events: none;
 }
 
-// Bottom sheet that takes the chat box's place.
 .km-offline-ticket-sheet {
     display: flex;
     flex-direction: column;
@@ -35,6 +30,23 @@ $km-ticket-input-border: #d0d5dd;
 
     @media (prefers-reduced-motion: reduce) {
         animation: none;
+    }
+}
+
+.km-offline-ticket-full {
+    background: #fff;
+    pointer-events: auto;
+
+    .km-offline-ticket-sheet {
+        height: 100%;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+        animation: none;
+    }
+
+    .km-offline-ticket-header {
+        padding-top: 20px;
     }
 }
 
@@ -56,15 +68,71 @@ $km-ticket-input-border: #d0d5dd;
     background: #d0d5dd;
 }
 
+.km-offline-ticket-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px 4px;
+}
+
 .km-offline-ticket-body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 10px 20px 20px;
+    padding: 0 20px 20px;
+}
+
+.km-offline-ticket-collapsible .km-offline-ticket-handle {
+    cursor: pointer;
+}
+
+.km-offline-ticket-collapsed {
+    .km-offline-ticket-body {
+        display: none;
+    }
+
+    .km-offline-ticket-toggle::before {
+        transform: translateY(2px) rotate(-135deg);
+    }
+}
+
+// nested under the panel to beat `.mck-sidebox button { color: inherit; font: inherit }`
+.km-offline-ticket-panel .km-offline-ticket-toggle {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    margin: 0 -8px 0 auto;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+
+    &::before {
+        content: '';
+        display: block;
+        width: 8px;
+        height: 8px;
+        margin: 0 auto;
+        border-right: 2px solid $km-ticket-muted;
+        border-bottom: 2px solid $km-ticket-muted;
+        transform: translateY(-2px) rotate(45deg);
+    }
+
+    &:hover {
+        background: #f2f4f7;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--km-primary-color, #5553b7);
+    }
 }
 
 .km-offline-ticket-heading {
-    margin: 0 0 4px;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
     font-size: 18px;
     font-weight: 500;
     color: #1d2939;

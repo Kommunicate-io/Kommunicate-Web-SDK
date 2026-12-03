@@ -1,19 +1,8 @@
-/**
- * What the widget does when the team is unavailable, configured in Dashboard > Settings >
- * Offline Form (appSettings.chatWidget.offlineTicketForm). `flow` picks one of FLOW:
- * - FORM_BEFORE_CHAT: the ticket form replaces the chat; nothing exists until it is submitted.
- * - FORM_IN_CONVERSATION: the conversation starts as usual (tagged TICKET_PENDING_KEY) and the
- *   form takes the chat box's place until submitted; that conversation then becomes the ticket.
- * - HIDE_WIDGET: the widget is hidden.
- * Kommunicate-Server creates or converts the ticket conversation and emails it
- * (POST /rest/ws/offline-ticket), authenticated with the visitor's chat token.
- */
 var KmOfflineTicketForm = (function () {
     var PANEL_ID = 'km-offline-ticket-panel';
     var SUBMIT_URL = '/rest/ws/offline-ticket';
     var AGENTS_ONLINE_URL = '/rest/ws/offline-ticket/agents-online';
     var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    // replies go to the visitor's email, so it is always collected
     var LOCKED_FIELD_KEYS = ['email'];
     var MULTI_LINE_TYPE = 'textarea';
     var SHOW_WHEN = {
@@ -23,10 +12,7 @@ var KmOfflineTicketForm = (function () {
     var FLOW = {
         FORM_BEFORE_CHAT: 'FORM_BEFORE_CHAT',
         FORM_IN_CONVERSATION: 'FORM_IN_CONVERSATION',
-        HIDE_WIDGET: 'HIDE_WIDGET',
     };
-    // conversation metadata (same key in Kommunicate-Server): the form is still to be filled in
-    var TICKET_PENDING_KEY = 'KM_TICKET_PENDING';
 
     function request(type, path, data) {
         return new Promise(function (resolve, reject) {
@@ -43,7 +29,7 @@ var KmOfflineTicketForm = (function () {
         });
     }
 
-    // Builds elements with textContent only: labels and texts come from settings/visitors.
+    // textContent only: labels and values come from settings and visitors
     function createElement(tag, attributes, text) {
         var element = document.createElement(tag);
         Object.keys(attributes || {}).forEach(function (name) {
@@ -69,16 +55,11 @@ var KmOfflineTicketForm = (function () {
         return form.flow || FLOW.FORM_BEFORE_CHAT;
     }
 
-    /**
-     * @param {Object} form offlineTicketForm settings
-     * @param {Function} getTeamAvailability resolves { botRouting, outsideBusinessHours } of the
-     *     team new conversations go to
-     * @returns {Promise<boolean>} whether the configured offline flow applies
-     */
-    function isTeamUnavailable(form, getTeamAvailability) {
-        if (!form || !form.enabled) {
-            return Promise.resolve(false);
-        }
+    function isEnabled(form) {
+        return !!(form && form.enabled);
+    }
+
+    function getTeamState(form, getTeamAvailability) {
         var checkHours = form.showWhen !== SHOW_WHEN.AGENTS_OFFLINE;
         var checkAgents = form.showWhen !== SHOW_WHEN.OUTSIDE_BUSINESS_HOURS;
         return Promise.all([
@@ -90,15 +71,13 @@ var KmOfflineTicketForm = (function () {
                 : false,
         ]).then(function (results) {
             var team = results[0];
-            // a bot answers new conversations around the clock
-            if (form.skipWhenBotHandles && team.botRouting) {
-                return false;
-            }
-            return (checkHours && team.outsideBusinessHours) || results[1];
+            return {
+                botRouting: team.botRouting,
+                unavailable: (checkHours && team.outsideBusinessHours) || results[1],
+            };
         });
     }
 
-    // Replies go by email: keep the visitor's contact details on their user.
     function updateVisitor(values) {
         var data = { email: values.email };
         values.name && (data.displayName = values.name);
@@ -110,7 +89,7 @@ var KmOfflineTicketForm = (function () {
         panel && panel.parentNode.removeChild(panel);
     }
 
-    // The widget lives in an about:blank iframe; the ticket should record the host page.
+    // the widget runs in an about:blank iframe
     function getPageUrl() {
         try {
             var url = window.parent.location.href;
@@ -197,16 +176,29 @@ var KmOfflineTicketForm = (function () {
         closeButton.focus();
     }
 
-    /**
-     * Renders the form as a bottom sheet over the conversation screen, in place of the chat box.
-     * The widget header (back/close) stays usable above it.
-     * @param {Object} form offlineTicketForm settings
-     * @param {Object} labels MCK_LABELS['offline.ticket']
-     * @param {Object} [options]
-     * @param {number} [options.conversationId] FORM_IN_CONVERSATION: the conversation to turn
-     *     into the ticket
-     * @param {Function} [options.onDismiss] called after the visitor closes the form
-     */
+    function makeCollapsible(sheet, header, body, labels) {
+        var composer = document.querySelector('.mck-box-form-container');
+        sheet.style.minHeight = composer.offsetHeight + 'px';
+        sheet.classList.add('km-offline-ticket-collapsible');
+        var toggle = createElement('button', {
+            'type': 'button',
+            'class': 'km-offline-ticket-toggle',
+            'aria-controls': body.id,
+        });
+        var setCollapsed = function (collapsed) {
+            sheet.classList.toggle('km-offline-ticket-collapsed', collapsed);
+            toggle.setAttribute('aria-expanded', String(!collapsed));
+            toggle.setAttribute('aria-label', collapsed ? labels.expand : labels.minimize);
+        };
+        var flip = function () {
+            setCollapsed(!sheet.classList.contains('km-offline-ticket-collapsed'));
+        };
+        toggle.addEventListener('click', flip);
+        sheet.querySelector('.km-offline-ticket-handle').addEventListener('click', flip);
+        header.appendChild(toggle);
+        setCollapsed(false);
+    }
+
     function open(form, labels, options) {
         options = options || {};
         close();
@@ -216,25 +208,36 @@ var KmOfflineTicketForm = (function () {
         };
         var container = document.getElementById('mck-sidebox-content');
         var fields = getVisibleFields(form);
-        var panel = createElement('div', { id: PANEL_ID, class: 'km-offline-ticket-panel' });
-        // starts below the header, whose height depends on the widget layout
+        var panel = createElement('div', {
+            id: PANEL_ID,
+            class:
+                'km-offline-ticket-panel' +
+                (options.conversationId ? '' : ' km-offline-ticket-full'),
+        });
+        // header height varies by layout
         panel.style.top = container.querySelector('.mck-box-top').offsetHeight + 'px';
         var sheet = createElement('form', {
             'class': 'km-offline-ticket-sheet',
             'novalidate': 'true',
             'aria-labelledby': 'km-offline-ticket-heading',
         });
-        sheet.appendChild(
-            createElement('div', { 'class': 'km-offline-ticket-handle', 'aria-hidden': 'true' })
-        );
-        var body = createElement('div', { class: 'km-offline-ticket-body' });
-        body.appendChild(
+        options.conversationId &&
+            sheet.appendChild(
+                createElement('div', { 'class': 'km-offline-ticket-handle', 'aria-hidden': 'true' })
+            );
+        var header = createElement('div', { class: 'km-offline-ticket-header' });
+        header.appendChild(
             createElement(
                 'h2',
                 { id: 'km-offline-ticket-heading', class: 'km-offline-ticket-heading' },
                 form.heading
             )
         );
+        sheet.appendChild(header);
+        var body = createElement('div', {
+            id: 'km-offline-ticket-body',
+            class: 'km-offline-ticket-body',
+        });
         form.description &&
             body.appendChild(
                 createElement('p', { class: 'km-offline-ticket-description' }, form.description)
@@ -267,10 +270,12 @@ var KmOfflineTicketForm = (function () {
             })
                 .then(function () {
                     updateVisitor(values);
-                    // the conversation is now the ticket: answered over email
-                    options.conversationId &&
-                        KommunicateUI.toggleTicketComposer({ KM_TICKET: 'true' });
-                    showSuccess(body, form, labels, dismiss);
+                    if (!options.conversationId) {
+                        showSuccess(body, form, labels, dismiss);
+                        return;
+                    }
+                    close();
+                    KommunicateUI.toggleTicketComposer({ KM_TICKET: 'true' }, form.successMessage);
                 })
                 .catch(function (xhr) {
                     var code = xhr && xhr.responseJSON && xhr.responseJSON.code;
@@ -282,15 +287,16 @@ var KmOfflineTicketForm = (function () {
         });
         panel.appendChild(sheet);
         container.appendChild(panel);
+        options.conversationId && makeCollapsible(sheet, header, body, labels);
         var firstInput = panel.querySelector('input, textarea');
         firstInput && firstInput.focus();
     }
 
     return {
         FLOW: FLOW,
-        TICKET_PENDING_KEY: TICKET_PENDING_KEY,
         getFlow: getFlow,
-        isTeamUnavailable: isTeamUnavailable,
+        isEnabled: isEnabled,
+        getTeamState: getTeamState,
         open: open,
         close: close,
     };

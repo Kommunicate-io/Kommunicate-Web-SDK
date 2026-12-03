@@ -2264,27 +2264,26 @@ KommunicateUI = {
             }, KommunicateConstants.AWS_IMAGE_URL_EXPIRY_TIME);
         });
     },
+    isBotAssignee: function (assignee, groupMembers) {
+        return (groupMembers || []).some(function (member) {
+            return (
+                member &&
+                member.userId === assignee &&
+                (member.roleType == KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.BOT ||
+                    member.role == KommunicateConstants.GROUP_ROLE.MODERATOR_OR_BOT)
+            );
+        });
+    },
     toggleVisibilityOfTextArea: function (assignee, groupMembers) {
         var isDisableTextAreaEnabled =
             kommunicate && kommunicate._globals && kommunicate._globals.disableTextArea;
-        if (isDisableTextAreaEnabled && assignee && groupMembers) {
-            for (var i = 0; i < groupMembers.length; i++) {
-                if (
-                    groupMembers[i] &&
-                    groupMembers[i].userId === assignee &&
-                    (groupMembers[i].roleType == KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.BOT ||
-                        groupMembers[i].role == KommunicateConstants.GROUP_ROLE.MODERATOR_OR_BOT)
-                ) {
-                    kommunicateCommons.hide('.mck-box-form-container');
-                    break;
-                } else {
-                    kommunicateCommons.show('.mck-box-form-container');
-                }
-            }
+        if (isDisableTextAreaEnabled && assignee && groupMembers && groupMembers.length) {
+            KommunicateUI.isBotAssignee(assignee, groupMembers)
+                ? kommunicateCommons.hide('.mck-box-form-container')
+                : kommunicateCommons.show('.mck-box-form-container');
         }
     },
-    // Offline-form tickets are answered over email: hide the composer and show a note instead.
-    toggleTicketComposer: function (metadata) {
+    toggleTicketComposer: function (metadata, noteText) {
         var composer = document.querySelector('.mck-box-form-container');
         var note = document.getElementById('km-ticket-note');
         if (!composer) {
@@ -2297,9 +2296,9 @@ KommunicateUI = {
                 note.id = 'km-ticket-note';
                 note.className = 'km-ticket-note';
                 note.setAttribute('role', 'status');
-                note.textContent = MCK_LABELS['offline.ticket'].ticketNote;
                 composer.parentNode.insertBefore(note, composer);
             }
+            note.textContent = noteText || MCK_LABELS['offline.ticket'].ticketNote;
             kommunicateCommons.show(note);
             composer.classList.add('n-vis', 'km-ticket-hidden');
             composer.classList.remove('vis');

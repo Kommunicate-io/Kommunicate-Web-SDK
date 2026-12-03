@@ -2909,7 +2909,6 @@ const firstVisibleMsg = {
             _this.loadDataPostInitialization = function () {
                 IS_PLUGIN_INITIALIZATION_PROCESS_COMPLETED = true;
                 var data = INIT_APP_DATA;
-                mckMessageService.hideWidgetIfTeamUnavailable();
                 // calling Kommunicate for post initialization processing. error first style.
                 Kommunicate.postPluginInitialization(null, data);
                 mckMessageLayout.createContactWithDetail({
@@ -4202,7 +4201,6 @@ const firstVisibleMsg = {
                 }
             };
 
-            // Business-hour settings of the given team, or of the default team when none is given.
             _this.getTeamBusinessSettings = function (teamId) {
                 return new Promise(function (resolve, reject) {
                     window.Applozic.ALApiService.ajax({
@@ -4254,9 +4252,8 @@ const firstVisibleMsg = {
                     });
             };
 
-            // New conversations go to the default team; business hours depend on the plan.
-            _this.getDefaultTeamAvailability = function () {
-                return _this.getTeamBusinessSettings().then(function (teamSettings) {
+            _this.getTeamAvailability = function (teamId) {
+                return _this.getTeamBusinessSettings(teamId).then(function (teamSettings) {
                     return {
                         botRouting: !!(teamSettings && teamSettings.botRouting),
                         outsideBusinessHours:
@@ -4271,76 +4268,68 @@ const firstVisibleMsg = {
                 return appOptions.appSettings?.chatWidget?.offlineTicketForm;
             };
 
-            var isTeamUnavailableForOfflineFlow = function () {
-                return KmOfflineTicketForm.isTeamUnavailable(
-                    getOfflineTicketForm(),
-                    _this.getDefaultTeamAvailability
-                ).catch(function (error) {
+            var getOfflineTeamState = function (teamId) {
+                var form = getOfflineTicketForm();
+                if (!KmOfflineTicketForm.isEnabled(form)) {
+                    return Promise.resolve({});
+                }
+                return KmOfflineTicketForm.getTeamState(form, function () {
+                    return _this.getTeamAvailability(teamId);
+                }).catch(function (error) {
                     // never block the chat because the availability check failed
                     console.error('offline availability check failed', error);
-                    return false;
+                    return {};
                 });
             };
 
-            // Visitor-started chats follow the offline flow chosen in Dashboard > Settings >
-            // Offline Form when the team is unavailable (see km-offline-ticket-form.js).
-            // startConversation(conversationDetail) creates the conversation; onDismiss: where the
-            // visitor goes after closing a FORM_BEFORE_CHAT form.
             _this.startConversationOrTicket = function (startConversation, onDismiss) {
                 var form = getOfflineTicketForm();
                 var conversationDetail = mckGroupLayout.createGroupDefaultSettings();
-                isTeamUnavailableForOfflineFlow().then(function (unavailable) {
-                    var flow = unavailable && KmOfflineTicketForm.getFlow(form);
-                    if (flow === KmOfflineTicketForm.FLOW.FORM_BEFORE_CHAT) {
-                        // no conversation exists yet: don't leave the previous one's messages behind
-                        $mck_msg_inner.html('');
-                        KmOfflineTicketForm.open(form, MCK_LABELS['offline.ticket'], {
-                            onDismiss: onDismiss,
-                        });
-                        return;
-                    }
-                    if (flow === KmOfflineTicketForm.FLOW.FORM_IN_CONVERSATION) {
-                        // applyTicketState shows the form once the conversation opens
-                        conversationDetail.conversationMetadata = {};
-                        conversationDetail.conversationMetadata[
-                            KmOfflineTicketForm.TICKET_PENDING_KEY
-                        ] = 'true';
-                    }
-                    startConversation(conversationDetail);
-                });
-            };
-
-            // HIDE_WIDGET flow: no widget while the team is unavailable.
-            _this.hideWidgetIfTeamUnavailable = function () {
-                var form = getOfflineTicketForm();
                 if (
-                    !form ||
-                    KmOfflineTicketForm.getFlow(form) !== KmOfflineTicketForm.FLOW.HIDE_WIDGET
+                    !KmOfflineTicketForm.isEnabled(form) ||
+                    KmOfflineTicketForm.getFlow(form) !== KmOfflineTicketForm.FLOW.FORM_BEFORE_CHAT
                 ) {
+                    startConversation(conversationDetail);
                     return;
                 }
-                isTeamUnavailableForOfflineFlow().then(function (unavailable) {
-                    unavailable && Kommunicate.displayKommunicateWidget(false);
+                getOfflineTeamState().then(function (team) {
+                    if (!team.unavailable || team.botRouting) {
+                        startConversation(conversationDetail);
+                        return;
+                    }
+                    $mck_msg_inner.html('');
+                    KmOfflineTicketForm.open(form, MCK_LABELS['offline.ticket'], {
+                        onDismiss: onDismiss,
+                    });
                 });
             };
 
-            // Offline-form state of the conversation being opened: a pending ticket shows the form
-            // in place of the chat box (FORM_IN_CONVERSATION); a ticket is answered over email.
-            // A pending conversation whose form was since turned off is an ordinary chat.
-            _this.applyTicketState = function (groupFeed) {
+            _this.showOfflineFormIfTeamUnavailable = function (conversationId, teamId) {
+                getOfflineTeamState(teamId).then(function (team) {
+                    // the visitor may have opened another conversation meanwhile
+                    team.unavailable &&
+                        String($mck_msg_inner.data('mck-id')) === String(conversationId) &&
+                        KmOfflineTicketForm.open(
+                            getOfflineTicketForm(),
+                            MCK_LABELS['offline.ticket'],
+                            {
+                                conversationId: conversationId,
+                            }
+                        );
+                });
+            };
+
+            _this.applyTicketState = function (groupFeed, groupMembers) {
                 var metadata = (groupFeed && groupFeed.metadata) || {};
                 var form = getOfflineTicketForm();
-                KommunicateUI.toggleTicketComposer(metadata);
+                KommunicateUI.toggleTicketComposer(metadata, form && form.successMessage);
+                KmOfflineTicketForm.close();
                 if (
-                    metadata[KmOfflineTicketForm.TICKET_PENDING_KEY] === 'true' &&
-                    form &&
-                    form.enabled
+                    groupFeed &&
+                    metadata.KM_TICKET !== 'true' &&
+                    !KommunicateUI.isBotAssignee(metadata.CONVERSATION_ASSIGNEE, groupMembers)
                 ) {
-                    KmOfflineTicketForm.open(form, MCK_LABELS['offline.ticket'], {
-                        conversationId: groupFeed.id,
-                    });
-                } else {
-                    KmOfflineTicketForm.close();
+                    _this.showOfflineFormIfTeamUnavailable(groupFeed.id, metadata.KM_TEAM_ID);
                 }
             };
 
@@ -4627,7 +4616,6 @@ const firstVisibleMsg = {
                 }
 
                 function startNewConversation(onConversationCreated) {
-                    // the conversation screen opens as usual; the offline form, if shown, sits in it
                     KommunicateUI.toggleConversationsEmptyState &&
                         KommunicateUI.toggleConversationsEmptyState(false);
                     showConversationIndividual({
@@ -6299,7 +6287,9 @@ const firstVisibleMsg = {
                         assignee &&
                             groupUsers &&
                             KommunicateUI.toggleVisibilityOfTextArea(assignee, groupUsers);
-                        mckMessageService.applyTicketState(data.groupFeeds[0]);
+                        // not again when older messages load
+                        !params.startTime &&
+                            mckMessageService.applyTicketState(data.groupFeeds[0], groupUsers);
                         var currTabId = $mck_msg_inner.data('mck-id');
                         var isGroupTab = $mck_msg_inner.data('isgroup');
                         if (!params.isGroup || params.startTime) {
@@ -13042,7 +13032,12 @@ const firstVisibleMsg = {
                                         ) {
                                             CURRENT_GROUP_DATA.CHAR_CHECK = false;
                                             mckGroupLayout.removeWarningsFromTextBox();
+                                            mckMessageService.showOfflineFormIfTeamUnavailable(
+                                                tabId,
+                                                CURRENT_GROUP_DATA.teamId
+                                            );
                                         } else {
+                                            KmOfflineTicketForm.close();
                                             mckGroupLayout.checkBotDetail(updatedAssignee.userId);
                                         }
                                     }
