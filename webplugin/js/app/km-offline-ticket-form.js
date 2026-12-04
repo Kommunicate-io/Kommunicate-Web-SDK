@@ -1,14 +1,9 @@
 var KmOfflineTicketForm = (function () {
     var PANEL_ID = 'km-offline-ticket-panel';
+    var IN_CONVERSATION_CLASS = 'km-offline-ticket-in-conversation';
     var SUBMIT_URL = '/rest/ws/offline-ticket';
     var AGENTS_ONLINE_URL = '/rest/ws/offline-ticket/agents-online';
     var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    var LOCKED_FIELD_KEYS = ['email'];
-    var MULTI_LINE_TYPE = 'textarea';
-    var SHOW_WHEN = {
-        OUTSIDE_BUSINESS_HOURS: 'OUTSIDE_BUSINESS_HOURS',
-        AGENTS_OFFLINE: 'AGENTS_OFFLINE',
-    };
     var FLOW = {
         FORM_BEFORE_CHAT: 'FORM_BEFORE_CHAT',
         FORM_IN_CONVERSATION: 'FORM_IN_CONVERSATION',
@@ -41,41 +36,18 @@ var KmOfflineTicketForm = (function () {
         return element;
     }
 
-    function getVisibleFields(form) {
-        return (form.fields || []).filter(function (field) {
-            return field.enabled !== false || LOCKED_FIELD_KEYS.indexOf(field.key) !== -1;
-        });
-    }
-
-    function isRequired(field) {
-        return field.required || LOCKED_FIELD_KEYS.indexOf(field.key) !== -1;
-    }
-
-    function getFlow(form) {
-        return form.flow || FLOW.FORM_BEFORE_CHAT;
-    }
-
-    function isEnabled(form) {
-        return !!(form && form.enabled);
-    }
-
-    function getTeamState(form, getTeamAvailability) {
-        var checkHours = form.showWhen !== SHOW_WHEN.AGENTS_OFFLINE;
-        var checkAgents = form.showWhen !== SHOW_WHEN.OUTSIDE_BUSINESS_HOURS;
-        return Promise.all([
-            getTeamAvailability(),
-            checkAgents
-                ? request('GET', AGENTS_ONLINE_URL).then(function (response) {
-                      return !(response && response.data && response.data.agentsOnline);
-                  })
-                : false,
-        ]).then(function (results) {
-            var team = results[0];
-            return {
-                botRouting: team.botRouting,
-                unavailable: (checkHours && team.outsideBusinessHours) || results[1],
-            };
-        });
+    // the team is away when it's outside business hours or nobody is online
+    function getTeamState(getTeamAvailability) {
+        return Promise.all([getTeamAvailability(), request('GET', AGENTS_ONLINE_URL)]).then(
+            function (results) {
+                var team = results[0];
+                var response = results[1];
+                return {
+                    botRouting: team.botRouting,
+                    unavailable: team.outsideBusinessHours || !response.data.agentsOnline,
+                };
+            }
+        );
     }
 
     function updateVisitor(values) {
@@ -87,6 +59,7 @@ var KmOfflineTicketForm = (function () {
     function close() {
         var panel = document.getElementById(PANEL_ID);
         panel && panel.parentNode.removeChild(panel);
+        document.getElementById('mck-sidebox-content').classList.remove(IN_CONVERSATION_CLASS);
     }
 
     // the widget runs in an about:blank iframe
@@ -103,14 +76,14 @@ var KmOfflineTicketForm = (function () {
         var id = 'km-offline-ticket-' + field.key;
         var wrapper = createElement('div', { class: 'km-offline-ticket-field' });
         var label = createElement('label', { for: id }, field.label);
-        if (isRequired(field)) {
+        if (field.required) {
             label.appendChild(createElement('span', { 'aria-hidden': 'true' }, ' *'));
         }
         var input = createElement(field.type === 'textarea' ? 'textarea' : 'input', {
             id: id,
             name: field.key,
             // same limits as Kommunicate-Server
-            maxlength: field.type === MULTI_LINE_TYPE ? '5000' : '500',
+            maxlength: field.type === 'textarea' ? '5000' : '500',
         });
         if (field.type !== 'textarea') {
             input.setAttribute(
@@ -120,7 +93,7 @@ var KmOfflineTicketForm = (function () {
         } else {
             input.setAttribute('rows', '4');
         }
-        isRequired(field) && input.setAttribute('aria-required', 'true');
+        field.required && input.setAttribute('aria-required', 'true');
         var error = createElement('div', {
             class: 'km-offline-ticket-error',
             id: id + '-error',
@@ -141,7 +114,7 @@ var KmOfflineTicketForm = (function () {
             var error = document.getElementById(input.id + '-error');
             var value = input.value.trim();
             var message = '';
-            if (isRequired(field) && !value) {
+            if (field.required && !value) {
                 message = labels.required;
             } else if (field.key === 'email' && !EMAIL_REGEX.test(value)) {
                 message = labels.invalidEmail;
@@ -200,14 +173,15 @@ var KmOfflineTicketForm = (function () {
     }
 
     function open(form, labels, options) {
-        options = options || {};
         close();
         var dismiss = function () {
             close();
             options.onDismiss && options.onDismiss();
         };
         var container = document.getElementById('mck-sidebox-content');
-        var fields = getVisibleFields(form);
+        var fields = form.fields.filter(function (field) {
+            return field.enabled;
+        });
         var panel = createElement('div', {
             id: PANEL_ID,
             class:
@@ -278,24 +252,25 @@ var KmOfflineTicketForm = (function () {
                     KommunicateUI.toggleTicketComposer({ KM_TICKET: 'true' }, form.successMessage);
                 })
                 .catch(function (xhr) {
-                    var code = xhr && xhr.responseJSON && xhr.responseJSON.code;
                     formError.textContent =
-                        code === 'OFFLINE_TICKET_RATE_LIMITED' ? labels.rateLimited : labels.error;
+                        xhr.responseJSON?.code === 'OFFLINE_TICKET_RATE_LIMITED'
+                            ? labels.rateLimited
+                            : labels.error;
                     submit.removeAttribute('disabled');
                     submit.textContent = labels.submit;
                 });
         });
         panel.appendChild(sheet);
         container.appendChild(panel);
-        options.conversationId && makeCollapsible(sheet, header, body, labels);
-        var firstInput = panel.querySelector('input, textarea');
-        firstInput && firstInput.focus();
+        if (options.conversationId) {
+            container.classList.add(IN_CONVERSATION_CLASS);
+            makeCollapsible(sheet, header, body, labels);
+        }
+        panel.querySelector('input, textarea').focus();
     }
 
     return {
         FLOW: FLOW,
-        getFlow: getFlow,
-        isEnabled: isEnabled,
         getTeamState: getTeamState,
         open: open,
         close: close,

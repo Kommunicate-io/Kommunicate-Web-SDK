@@ -4310,11 +4310,10 @@ const firstVisibleMsg = {
             };
 
             var getOfflineTeamState = function (teamId) {
-                var form = getOfflineTicketForm();
-                if (!KmOfflineTicketForm.isEnabled(form)) {
+                if (!getOfflineTicketForm()?.enabled) {
                     return Promise.resolve({});
                 }
-                return KmOfflineTicketForm.getTeamState(form, function () {
+                return KmOfflineTicketForm.getTeamState(function () {
                     return _this.getTeamAvailability(teamId);
                 }).catch(function (error) {
                     // never block the chat because the availability check failed
@@ -4326,10 +4325,7 @@ const firstVisibleMsg = {
             _this.startConversationOrTicket = function (startConversation, onDismiss) {
                 var form = getOfflineTicketForm();
                 var conversationDetail = mckGroupLayout.createGroupDefaultSettings();
-                if (
-                    !KmOfflineTicketForm.isEnabled(form) ||
-                    KmOfflineTicketForm.getFlow(form) !== KmOfflineTicketForm.FLOW.FORM_BEFORE_CHAT
-                ) {
+                if (!form?.enabled || form.flow !== KmOfflineTicketForm.FLOW.FORM_BEFORE_CHAT) {
                     startConversation(conversationDetail);
                     return;
                 }
@@ -4360,15 +4356,38 @@ const firstVisibleMsg = {
                 });
             };
 
-            _this.applyTicketState = function (groupFeed, groupMembers) {
+            // same rule as Chat-Server's first response: a human agent's message after the visitor's first one
+            var hasAgentReplied = function (messages, groupMembers) {
+                var firstVisitorMessageAt = Infinity;
+                messages.forEach(function (message) {
+                    message.type === KommunicateConstants.MESSAGE_TYPE.SENT &&
+                        (firstVisitorMessageAt = Math.min(
+                            firstVisitorMessageAt,
+                            message.createdAtTime
+                        ));
+                });
+                return messages.some(function (message) {
+                    return (
+                        message.type === KommunicateConstants.MESSAGE_TYPE.RECEIVED &&
+                        message.createdAtTime > firstVisitorMessageAt &&
+                        mckMessageLayout.isValidMetaData(message) &&
+                        !KommunicateUI.isBotAssignee(message.to, groupMembers)
+                    );
+                });
+            };
+
+            _this.applyTicketState = function (groupFeed, groupMembers, messages) {
                 var metadata = (groupFeed && groupFeed.metadata) || {};
-                var form = getOfflineTicketForm();
-                KommunicateUI.toggleTicketComposer(metadata, form && form.successMessage);
+                KommunicateUI.toggleTicketComposer(
+                    metadata,
+                    getOfflineTicketForm()?.successMessage
+                );
                 KmOfflineTicketForm.close();
                 if (
                     groupFeed &&
                     metadata.KM_TICKET !== 'true' &&
-                    !KommunicateUI.isBotAssignee(metadata.CONVERSATION_ASSIGNEE, groupMembers)
+                    !KommunicateUI.isBotAssignee(metadata.CONVERSATION_ASSIGNEE, groupMembers) &&
+                    !hasAgentReplied(messages, groupMembers)
                 ) {
                     _this.showOfflineFormIfTeamUnavailable(groupFeed.id, metadata.KM_TEAM_ID);
                 }
@@ -6332,7 +6351,11 @@ const firstVisibleMsg = {
                             KommunicateUI.toggleVisibilityOfTextArea(assignee, groupUsers);
                         // not again when older messages load
                         !params.startTime &&
-                            mckMessageService.applyTicketState(data.groupFeeds[0], groupUsers);
+                            mckMessageService.applyTicketState(
+                                data.groupFeeds[0],
+                                groupUsers,
+                                data.message
+                            );
                         var currTabId = $mck_msg_inner.data('mck-id');
                         var isGroupTab = $mck_msg_inner.data('isgroup');
                         if (!params.isGroup || params.startTime) {
@@ -13084,6 +13107,9 @@ const firstVisibleMsg = {
                                         result.data.response.length !== 0
                                     ) {
                                         var updatedAssignee = result.data.response[0];
+                                        // only a bot hand-off; agent-to-agent transfers keep the chat
+                                        var isBotHandoff =
+                                            CURRENT_GROUP_DATA.isConversationAssigneeBot;
                                         mckMessageService.updateAssigneeDetails(
                                             updatedAssignee,
                                             tabId
@@ -13112,10 +13138,11 @@ const firstVisibleMsg = {
                                         ) {
                                             CURRENT_GROUP_DATA.CHAR_CHECK = false;
                                             mckGroupLayout.removeWarningsFromTextBox();
-                                            mckMessageService.showOfflineFormIfTeamUnavailable(
-                                                tabId,
-                                                CURRENT_GROUP_DATA.teamId
-                                            );
+                                            isBotHandoff &&
+                                                mckMessageService.showOfflineFormIfTeamUnavailable(
+                                                    tabId,
+                                                    CURRENT_GROUP_DATA.teamId
+                                                );
                                         } else {
                                             KmOfflineTicketForm.close();
                                             mckGroupLayout.checkBotDetail(updatedAssignee.userId);

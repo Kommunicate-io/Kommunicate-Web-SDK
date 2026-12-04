@@ -4,6 +4,17 @@ $km-ticket-muted: #475467;
 $km-ticket-error: #d92d20;
 $km-ticket-input-border: #d0d5dd;
 
+// the form takes the message box's place; the team is away, so no live-transfer notice
+.km-offline-ticket-in-conversation {
+    .mck-box-form-container {
+        visibility: hidden;
+    }
+
+    .km-assignee-module {
+        display: none;
+    }
+}
+
 // click-through so the chat above the sheet stays scrollable
 .km-offline-ticket-panel {
     position: absolute;
