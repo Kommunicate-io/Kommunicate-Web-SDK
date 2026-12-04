@@ -56,7 +56,8 @@ $km-ticket-input-border: #d0d5dd;
         animation: none;
     }
 
-    .km-offline-ticket-header {
+    // the heading is in the widget header, so the body starts the panel
+    .km-offline-ticket-body {
         padding-top: 20px;
     }
 }
@@ -189,9 +190,11 @@ $km-ticket-input-border: #d0d5dd;
         box-shadow: none;
         resize: vertical;
 
-        &:focus {
+        // #mck-sidebox to beat the widget's focus-visible reset (border-radius: 0; box-shadow: none)
+        #mck-sidebox &:focus {
             outline: none;
             border-color: var(--km-primary-color, #5553b7);
+            border-radius: 8px;
             box-shadow: 0 0 0 3px rgba(85, 83, 183, 0.12);
         }
 
@@ -218,6 +221,7 @@ $km-ticket-input-border: #d0d5dd;
 // nested under the panel to beat `.mck-sidebox button { color: inherit; font: inherit }`
 .km-offline-ticket-panel .km-offline-ticket-submit {
     width: 100%;
+    box-sizing: border-box;
     margin-top: 4px;
     padding: 11px 16px;
     border: none;
