@@ -120,8 +120,7 @@
             'offline.msg': 'عذراً! لا يوجد اتصال بالإنترنت. تحقق من الشبكة وحاول مرة أخرى.',
             'socket-disconnect.msg':
                 'خطأ أثناء مزامنة الرسائل. تحقق من جدار الحماية أو حاول مرة أخرى لاحقًا.',
-            'business-hour.msg':
-                'لقد اتصلت بنا خارج ساعات العمل. سيتولى وكيل الذكاء الاصطناعي لدينا استفساراتك حتى يعود الفريق.',
+            'business-hour.msg': 'لقد اتصلت بنا خارج ساعات العمل. سيتواصل معك الفريق فور عودته.',
             'account.churned.notice':
                 'تم تعطيل الدردشة لهذا الموقع الإلكتروني. الزوار: يُرجى التواصل مع مالك الموقع باستخدام وسيلة اتصال أخرى. مسؤولو الموقع: إذا كنتم بحاجة إلى مساعدة لاستعادة الدردشة، فتواصلوا مع دعم Kommunicate.',
             'group.metadata.CREATE_GROUP_MESSAGE': ':adminName أنشأ المجموعة :groupName',
@@ -335,7 +334,7 @@
             'socket-disconnect.msg':
                 'Fehler beim Synchronisieren der Nachrichten. Prüfen Sie Ihre Firewall oder versuchen Sie es später erneut.',
             'business-hour.msg':
-                'Sie haben uns außerhalb der Geschäftszeiten kontaktiert. Unser KI-Agent kümmert sich um Ihre Fragen, bis das Team zurück ist.',
+                'Sie haben uns außerhalb der Geschäftszeiten kontaktiert. Das Team meldet sich bei Ihnen, sobald es wieder online ist.',
             'account.churned.notice':
                 'Der Chat wurde für diese Website deaktiviert. Besucher: Bitte kontaktieren Sie den Website-Betreiber über einen anderen Kontaktweg. Website-Administratoren: Wenn Sie Hilfe bei der Wiederherstellung des Chats benötigen, wenden Sie sich an den Kommunicate-Support.',
             'group.metadata.CREATE_GROUP_MESSAGE': ':adminName hat die Gruppe :groupName erstellt',
@@ -553,7 +552,7 @@
             'socket-disconnect.msg':
                 'Error al sincronizar mensajes. Revisa tu firewall o intenta de nuevo más tarde.',
             'business-hour.msg':
-                'Nos contactaste fuera del horario laboral. Nuestro agente de IA manejará tus consultas hasta que el equipo vuelva.',
+                'Nos contactaste fuera del horario laboral. El equipo te responderá en cuanto vuelva a estar en línea.',
             'account.churned.notice':
                 'El chat se ha deshabilitado para este sitio web. Visitantes: Pónganse en contacto con el propietario del sitio web mediante otro método de contacto. Administradores del sitio web: Si necesitan ayuda para restaurar el chat, contacten con el soporte de Kommunicate.',
             'group.metadata.CREATE_GROUP_MESSAGE': ':adminName creó el grupo :groupName',
@@ -773,7 +772,7 @@
             'socket-disconnect.msg':
                 'Erreur lors de la synchronisation des messages. Vérifiez votre pare-feu ou réessayez plus tard.',
             'business-hour.msg':
-                "Vous nous avez contactés en dehors de nos heures d'ouverture. Notre agent IA traitera vos demandes jusqu'au retour de l'équipe.",
+                "Vous nous avez contactés en dehors de nos heures d'ouverture. L'équipe vous répondra dès son retour en ligne.",
             'account.churned.notice':
                 'Le chat a été désactivé pour ce site web. Visiteurs : veuillez contacter le propriétaire du site en utilisant un autre moyen de contact. Administrateurs du site web : si vous avez besoin d’aide pour rétablir le chat, contactez le support Kommunicate.',
             'group.metadata.CREATE_GROUP_MESSAGE': ':adminName a créé le groupe :groupName',
@@ -996,7 +995,7 @@
             'socket-disconnect.msg':
                 'संदेशों को सिंक करते समय त्रुटि हुई। अपने फ़ायरवॉल सेटिंग्स की जांच करें या कुछ समय बाद पुनः प्रयास करें।',
             'business-hour.msg':
-                'आपने हमें हमारे व्यापारिक घंटों के बाहर संपर्क किया है। जब तक टीम ऑनलाइन नहीं आती, हमारा AI एजेंट आपकी क्वेरी संभालेगा।',
+                'आपने हमें हमारे व्यापारिक घंटों के बाहर संपर्क किया है। टीम के ऑनलाइन आते ही वह आपसे संपर्क करेगी।',
             'account.churned.notice':
                 'इस वेबसाइट के लिए चैट अक्षम कर दी गई है। आगंतुक: कृपया वेबसाइट के मालिक से किसी अन्य संपर्क माध्यम से संपर्क करें। वेबसाइट प्रशासक: यदि आपको चैट बहाल करने में सहायता चाहिए, तो Kommunicate सहायता टीम से संपर्क करें।',
             'group.metadata.CREATE_GROUP_MESSAGE': ':adminName ने समूह :groupName बनाया',
@@ -1214,7 +1213,7 @@
             'socket-disconnect.msg':
                 'Errore durante la sincronizzazione dei messaggi. Controlla il firewall o riprova più tardi.',
             'business-hour.msg':
-                'Ci hai contattato fuori dall’orario di lavoro. Il nostro agente IA gestirà la tua richiesta finché il team non tornerà online.',
+                'Ci hai contattato fuori dall’orario di lavoro. Il team ti risponderà non appena tornerà online.',
             'account.churned.notice':
                 'La chat è stata disattivata per questo sito web. Visitatori: contattate il proprietario del sito web utilizzando un altro metodo di contatto. Amministratori del sito web: se avete bisogno di aiuto per ripristinare la chat, contattate il supporto di Kommunicate.',
             'group.metadata.CREATE_GROUP_MESSAGE': ':adminName ha creato il gruppo :groupName',
@@ -1434,7 +1433,7 @@
             'socket-disconnect.msg':
                 'Erro ao sincronizar mensagens. Verifique o firewall ou tente novamente mais tarde.',
             'business-hour.msg':
-                'Você nos contatou fora do horário comercial. Nosso agente de IA atenderá seu pedido até a equipe voltar.',
+                'Você nos contatou fora do horário comercial. A equipe responderá assim que estiver online novamente.',
             'account.churned.notice':
                 'O chat foi desativado para este site. Visitantes: entrem em contato com o proprietário do site usando outro meio de contato. Administradores do site: se precisarem de ajuda para restaurar o chat, entrem em contato com o suporte da Kommunicate.',
             'group.metadata.CREATE_GROUP_MESSAGE': ':adminName criou o grupo :groupName',
@@ -1651,7 +1650,7 @@
             'socket-disconnect.msg':
                 'Fel vid synkronisering av meddelanden. Kontrollera brandväggen eller försök igen senare.',
             'business-hour.msg':
-                'Du kontaktade oss utanför kontorstid. Vår AI-agent hanterar dina frågor tills teamet är online igen.',
+                'Du kontaktade oss utanför kontorstid. Teamet återkommer till dig så snart det är online igen.',
             'account.churned.notice':
                 'Chatten har inaktiverats för den här webbplatsen. Besökare: Kontakta webbplatsens ägare via en annan kontaktväg. Webbplatsadministratörer: Om ni behöver hjälp med att återställa chatten, kontakta Kommunicates support.',
             'group.metadata.CREATE_GROUP_MESSAGE': ':adminName skapade gruppen :groupName',
@@ -1867,7 +1866,7 @@
             'socket-disconnect.msg':
                 'پیغامات کی مطابقت پذیری میں خرابی ہوئی۔ اپنے فائر وال کی ترتیبات چیک کریں یا کچھ دیر بعد دوبارہ کوشش کریں.',
             'business-hour.msg':
-                'آپ نے ہمیں کاروباری اوقات کے بعد رابطہ کیا ہے۔ جب تک ٹیم آن لائن نہ آئے، ہمارا AI ایجنٹ آپ کے سوالات کا جواب دے گا۔',
+                'آپ نے ہمیں کاروباری اوقات کے بعد رابطہ کیا ہے۔ ٹیم آن لائن آتے ہی آپ سے رابطہ کرے گی۔',
             'account.churned.notice':
                 'اس ویب سائٹ کے لیے چیٹ غیر فعال کر دی گئی ہے۔ وزیٹرز: براہ کرم ویب سائٹ کے مالک سے کسی دوسرے رابطے کے ذریعے رابطہ کریں۔ ویب سائٹ ایڈمنسٹریٹرز: اگر آپ کو چیٹ بحال کرنے میں مدد چاہیے تو Kommunicate سپورٹ سے رابطہ کریں۔',
             'group.metadata.CREATE_GROUP_MESSAGE': ':adminName نے گروپ :groupName بنایا',
@@ -2081,8 +2080,7 @@
             'conversation.rated': '评价了会话',
             'offline.msg': '哎呀！暂无网络连接，请检查后再试。',
             'socket-disconnect.msg': '同步消息时出错，请检查防火墙或稍后再试。',
-            'business-hour.msg':
-                '您在我们的工作时间之外联系，AI 智能体将处理您的问题，直至客服重新上线。',
+            'business-hour.msg': '您在我们的工作时间之外联系，客服重新上线后会尽快回复您。',
             'account.churned.notice':
                 '此网站的聊天功能已被禁用。访客：请通过其他联系方式联系网站所有者。网站管理员：如果您需要帮助恢复聊天，请联系 Kommunicate 支持团队。',
             'group.metadata.CREATE_GROUP_MESSAGE': ':adminName 创建了群组 :groupName',

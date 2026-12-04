@@ -109,7 +109,7 @@
   "conversation.rated": "calificó la conversación",
   "offline.msg": "¡Vaya! No hay conexión a internet. Revisa tu red e inténtalo de nuevo.",
   "socket-disconnect.msg": "Error al sincronizar mensajes. Revisa tu firewall o intenta de nuevo más tarde.",
-  "business-hour.msg": "Nos contactaste fuera del horario laboral. Nuestro agente de IA manejará tus consultas hasta que el equipo vuelva.",
+  "business-hour.msg": "Nos contactaste fuera del horario laboral. El equipo te responderá en cuanto vuelva a estar en línea.",
   "account.churned.notice": "El chat se ha deshabilitado para este sitio web. Visitantes: Pónganse en contacto con el propietario del sitio web mediante otro método de contacto. Administradores del sitio web: Si necesitan ayuda para restaurar el chat, contacten con el soporte de Kommunicate.",
   "group.metadata.CREATE_GROUP_MESSAGE": ":adminName creó el grupo :groupName",
   "group.metadata.REMOVE_MEMBER_MESSAGE": ":adminName eliminó a :userName",
