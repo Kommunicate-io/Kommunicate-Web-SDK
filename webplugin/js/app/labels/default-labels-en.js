@@ -176,7 +176,7 @@
         'socket-disconnect.msg':
             'Error while syncing messages. Check your firewall settings or try again after some time.',
         'business-hour.msg':
-            'You have reached us outside our business hours. Our bot will handle your queries until the team is back online.',
+            'You have reached us outside our business hours. The team will get back to you as soon as they are back online.',
         'account.churned.banner': 'Account inactive',
         'account.churned.notice':
             'Chat has been disabled for this website. Visitors: Please contact the website owner using another contact method. Website administrators: If you need help restoring chat, contact Kommunicate Support.',
