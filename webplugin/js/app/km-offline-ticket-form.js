@@ -1,6 +1,7 @@
 var KmOfflineTicketForm = (function () {
     var PANEL_ID = 'km-offline-ticket-panel';
     var IN_CONVERSATION_CLASS = 'km-offline-ticket-in-conversation';
+    var savedTitle = null;
     var SUBMIT_URL = '/rest/ws/offline-ticket';
     var AGENTS_ONLINE_URL = '/rest/ws/offline-ticket/agents-online';
     var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -60,6 +61,10 @@ var KmOfflineTicketForm = (function () {
         var panel = document.getElementById(PANEL_ID);
         panel && panel.parentNode.removeChild(panel);
         document.getElementById('mck-sidebox-content').classList.remove(IN_CONVERSATION_CLASS);
+        if (savedTitle !== null) {
+            document.getElementById('mck-tab-title').textContent = savedTitle;
+            savedTitle = null;
+        }
     }
 
     // the widget runs in an about:blank iframe
@@ -193,21 +198,29 @@ var KmOfflineTicketForm = (function () {
         var sheet = createElement('form', {
             'class': 'km-offline-ticket-sheet',
             'novalidate': 'true',
-            'aria-labelledby': 'km-offline-ticket-heading',
+            'aria-labelledby': options.conversationId
+                ? 'km-offline-ticket-heading'
+                : 'mck-tab-title',
         });
-        options.conversationId &&
+        var header = createElement('div', { class: 'km-offline-ticket-header' });
+        if (options.conversationId) {
             sheet.appendChild(
                 createElement('div', { 'class': 'km-offline-ticket-handle', 'aria-hidden': 'true' })
             );
-        var header = createElement('div', { class: 'km-offline-ticket-header' });
-        header.appendChild(
-            createElement(
-                'h2',
-                { id: 'km-offline-ticket-heading', class: 'km-offline-ticket-heading' },
-                form.heading
-            )
-        );
-        sheet.appendChild(header);
+            header.appendChild(
+                createElement(
+                    'h2',
+                    { id: 'km-offline-ticket-heading', class: 'km-offline-ticket-heading' },
+                    form.heading
+                )
+            );
+            sheet.appendChild(header);
+        } else {
+            // no conversation yet: the form's heading replaces "Conversations" in the widget header
+            var title = document.getElementById('mck-tab-title');
+            savedTitle = title.textContent;
+            title.textContent = form.heading;
+        }
         var body = createElement('div', {
             id: 'km-offline-ticket-body',
             class: 'km-offline-ticket-body',

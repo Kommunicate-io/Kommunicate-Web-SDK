@@ -4306,7 +4306,7 @@ div#mck-rated:before {
   box-shadow: none;
   animation: none;
 }
-.km-offline-ticket-full .km-offline-ticket-header {
+.km-offline-ticket-full .km-offline-ticket-body {
   padding-top: 20px;
 }
 
@@ -4427,10 +4427,11 @@ div#mck-rated:before {
   box-shadow: none;
   resize: vertical;
 }
-.km-offline-ticket-field input:focus,
-.km-offline-ticket-field textarea:focus {
+#mck-sidebox .km-offline-ticket-field input:focus,
+#mck-sidebox .km-offline-ticket-field textarea:focus {
   outline: none;
   border-color: var(--km-primary-color, #5553b7);
+  border-radius: 8px;
   box-shadow: 0 0 0 3px rgba(85, 83, 183, 0.12);
 }
 .km-offline-ticket-field input[aria-invalid=true],
@@ -4452,6 +4453,7 @@ div#mck-rated:before {
 
 .km-offline-ticket-panel .km-offline-ticket-submit {
   width: 100%;
+  box-sizing: border-box;
   margin-top: 4px;
   padding: 11px 16px;
   border: none;
