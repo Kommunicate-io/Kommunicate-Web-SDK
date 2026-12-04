@@ -4259,6 +4259,13 @@ div#mck-rated:before {
   padding: 3px 16px;
 }
 
+.km-offline-ticket-in-conversation .mck-box-form-container {
+  visibility: hidden;
+}
+.km-offline-ticket-in-conversation .km-assignee-module {
+  display: none;
+}
+
 .km-offline-ticket-panel {
   position: absolute;
   right: 0;

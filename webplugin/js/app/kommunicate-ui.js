@@ -2286,9 +2286,6 @@ KommunicateUI = {
     toggleTicketComposer: function (metadata, noteText) {
         var composer = document.querySelector('.mck-box-form-container');
         var note = document.getElementById('km-ticket-note');
-        if (!composer) {
-            return;
-        }
         var isTicket = metadata && metadata.KM_TICKET === 'true';
         if (isTicket) {
             if (!note) {
