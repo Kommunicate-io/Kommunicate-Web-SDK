@@ -4349,7 +4349,8 @@ div#mck-rated:before {
 .km-offline-ticket-collapsed .km-offline-ticket-body {
   display: none;
 }
-.km-offline-ticket-collapsed .km-offline-ticket-toggle::before {
+
+.km-offline-ticket-panel .km-offline-ticket-collapsed .km-offline-ticket-toggle::before {
   transform: translateY(2px) rotate(-135deg);
 }
 
