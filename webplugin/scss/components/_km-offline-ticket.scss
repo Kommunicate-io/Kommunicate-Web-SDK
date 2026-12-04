@@ -99,14 +99,13 @@ $km-ticket-input-border: #d0d5dd;
     cursor: pointer;
 }
 
-.km-offline-ticket-collapsed {
-    .km-offline-ticket-body {
-        display: none;
-    }
+.km-offline-ticket-collapsed .km-offline-ticket-body {
+    display: none;
+}
 
-    .km-offline-ticket-toggle::before {
-        transform: translateY(2px) rotate(-135deg);
-    }
+// the panel prefix outranks the toggle's default (pointing down) arrow below
+.km-offline-ticket-panel .km-offline-ticket-collapsed .km-offline-ticket-toggle::before {
+    transform: translateY(2px) rotate(-135deg);
 }
 
 // nested under the panel to beat `.mck-sidebox button { color: inherit; font: inherit }`
