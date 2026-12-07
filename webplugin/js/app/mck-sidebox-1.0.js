@@ -10573,10 +10573,15 @@ const firstVisibleMsg = {
                                             (message.metadata.hasOwnProperty('KM_ASSIGN_TO') ||
                                                 message.metadata.hasOwnProperty('KM_ASSIGN_TEAM')))
                                     ) {
+                                        // addMessage skips messages it does not render (e.g. a bot
+                                        // handoff with only KM_ASSIGN_TO) without calling back, so only
+                                        // rendered bot replies go through the delay queue that hides the
+                                        // typing indicator
                                         if (
                                             MCK_BOT_MESSAGE_DELAY !== 0 &&
                                             _this.isMessageSentByBot(message, contact) &&
-                                            !CURRENT_GROUP_DATA.TOKENIZE_RESPONSE
+                                            !CURRENT_GROUP_DATA.TOKENIZE_RESPONSE &&
+                                            Kommunicate.visibleMessage(message)
                                         ) {
                                             mckMessageLayout.addMessage(
                                                 message,

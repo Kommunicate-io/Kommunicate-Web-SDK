@@ -2125,12 +2125,23 @@ KommunicateUI = {
     },
 
     handleWaitingQueueMessage: function () {
-        var group = CURRENT_GROUP_DATA;
-        var groupId = group && group.tabId;
-        var waitingStatus =
-            group && group.conversationStatus == Kommunicate.conversationHelper.status.WAITING;
-        const teamId = CURRENT_GROUP_DATA?.teamId;
-        if (!teamId) return;
+        const groupId = CURRENT_GROUP_DATA.tabId;
+        const waitingStatus =
+            CURRENT_GROUP_DATA.conversationStatus == Kommunicate.conversationHelper.status.WAITING;
+        const teamId = CURRENT_GROUP_DATA.teamId;
+        if (!teamId) {
+            // a conversation created without a team gets one when it enters the queue, after the
+            // widget loaded it, so read the team from the conversation before showing the queue
+            waitingStatus &&
+                Kommunicate.client.getChatListByGroupId({ groupId }, function (err, result) {
+                    const queuedTeamId = result?.groupFeeds?.[0]?.metadata?.KM_TEAM_ID;
+                    if (queuedTeamId) {
+                        CURRENT_GROUP_DATA.teamId = queuedTeamId;
+                        KommunicateUI.handleWaitingQueueMessage();
+                    }
+                });
+            return;
+        }
         let waitingListEndpoint = `/rest/ws/group/waiting/list?teamId=${teamId}`;
         window.Applozic.ALApiService.ajax({
             type: 'GET',
