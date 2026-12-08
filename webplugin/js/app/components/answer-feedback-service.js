@@ -49,6 +49,12 @@ class AnswerFeedback {
         const { payload, method = 'POST' } = this.getPayload(feedback, data);
         kmWidgetEvents.eventTracking(eventMapping.onFeedbackClick);
 
+        // The reply does not depend on the vote being saved, so it is not held back by that request.
+        CURRENT_GROUP_DATA.answerFeedbackReplies?.[feedback] &&
+            Kommunicate.triggerBotEvent(
+                KommunicateConstants.ANSWER_FEEDBACK_REPLY_EVENTS[feedback]
+            );
+
         window.Applozic.ALSocket.events.onFeedbackClick({
             message: data.msg,
             feedback: feedback,
@@ -67,10 +73,6 @@ class AnswerFeedback {
                 if (result.code == 'SUCCESS') {
                     const msgMeta = this.msgMap[data.msg.key]?.msg?.metadata || {};
                     msgMeta.KM_ANSWER_FEEDBACK = feedback;
-                    CURRENT_GROUP_DATA.answerFeedbackReplies?.[feedback] &&
-                        Kommunicate.triggerBotEvent(
-                            KommunicateConstants.ANSWER_FEEDBACK_REPLY_EVENTS[feedback]
-                        );
                 } else {
                     console.error('Failed to submit feedback');
                 }
