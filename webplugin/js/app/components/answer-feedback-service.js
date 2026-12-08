@@ -52,7 +52,8 @@ class AnswerFeedback {
         // The reply does not depend on the vote being saved, so it is not held back by that request.
         CURRENT_GROUP_DATA.answerFeedbackReplies?.[feedback] &&
             Kommunicate.triggerBotEvent(
-                KommunicateConstants.ANSWER_FEEDBACK_REPLY_EVENTS[feedback]
+                KommunicateConstants.ANSWER_FEEDBACK_REPLY_EVENTS[feedback],
+                data.msg.groupId
             );
 
         window.Applozic.ALSocket.events.onFeedbackClick({

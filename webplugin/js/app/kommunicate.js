@@ -483,14 +483,15 @@ $applozic.extend(true, Kommunicate, {
         });
     },
     // Sends a hidden message that makes the bot reply with the intent named after the event.
-    triggerBotEvent: function (eventName) {
+    // groupId defaults to the open conversation; pass it when the event belongs to another one.
+    triggerBotEvent: function (eventName, groupId = CURRENT_GROUP_DATA.tabId) {
         window.Applozic.ALApiService.sendMessage({
             data: {
                 message: {
                     type: 5,
                     contentType: 10,
                     message: 'Event:' + eventName,
-                    groupId: CURRENT_GROUP_DATA.tabId,
+                    groupId: groupId,
                     metadata: {
                         category: 'HIDDEN',
                         KM_TRIGGER_EVENT: eventName,
