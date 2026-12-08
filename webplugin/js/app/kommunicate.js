@@ -482,6 +482,31 @@ $applozic.extend(true, Kommunicate, {
             },
         });
     },
+    // Sends a hidden message that makes the bot reply with the intent named after the event.
+    triggerBotEvent: function (eventName) {
+        window.Applozic.ALApiService.sendMessage({
+            data: {
+                message: {
+                    type: 5,
+                    contentType: 10,
+                    message: 'Event:' + eventName,
+                    groupId: CURRENT_GROUP_DATA.tabId,
+                    metadata: {
+                        category: 'HIDDEN',
+                        KM_TRIGGER_EVENT: eventName,
+                        KM_CHAT_CONTEXT: JSON.stringify({
+                            kmUserLocale: kommunicate._globals.userLocale,
+                        }),
+                    },
+                    source: 1,
+                },
+            },
+            success: function (response) {},
+            error: function (error) {
+                console.error(error);
+            },
+        });
+    },
     updateUser: function (options) {
         var data = { data: options };
         window.$applozic.fn.applozic('updateUser', data);

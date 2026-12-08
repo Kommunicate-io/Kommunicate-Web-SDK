@@ -67,6 +67,10 @@ class AnswerFeedback {
                 if (result.code == 'SUCCESS') {
                     const msgMeta = this.msgMap[data.msg.key]?.msg?.metadata || {};
                     msgMeta.KM_ANSWER_FEEDBACK = feedback;
+                    CURRENT_GROUP_DATA.answerFeedbackReplies?.[feedback] &&
+                        Kommunicate.triggerBotEvent(
+                            KommunicateConstants.ANSWER_FEEDBACK_REPLY_EVENTS[feedback]
+                        );
                 } else {
                     console.error('Failed to submit feedback');
                 }

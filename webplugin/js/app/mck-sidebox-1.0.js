@@ -3829,29 +3829,7 @@ const firstVisibleMsg = {
                     customEvent && customEvent.customWelcomeEvent
                         ? customEvent.customWelcomeEvent
                         : 'WELCOME';
-                eventToTrigger &&
-                    window.Applozic.ALApiService.sendMessage({
-                        data: {
-                            message: {
-                                type: 5,
-                                contentType: 10,
-                                message: 'Event:' + eventToTrigger,
-                                groupId: CURRENT_GROUP_DATA.tabId,
-                                metadata: {
-                                    category: 'HIDDEN',
-                                    KM_TRIGGER_EVENT: eventToTrigger,
-                                    KM_CHAT_CONTEXT: JSON.stringify({
-                                        kmUserLocale: kommunicate._globals.userLocale,
-                                    }),
-                                },
-                                source: 1,
-                            },
-                        },
-                        success: function (response) {},
-                        error: function (error) {
-                            console.error(error);
-                        },
-                    });
+                eventToTrigger && Kommunicate.triggerBotEvent(eventToTrigger);
             }),
                 // change the conversation assignee
                 (_this.changeConversationAssignee = function (triggerWelcomeForceFully) {
@@ -11120,6 +11098,12 @@ const firstVisibleMsg = {
                             appOptions,
                             res
                         );
+                        CURRENT_GROUP_DATA.answerFeedbackReplies = {
+                            [KommunicateConstants.ANSWER_FEEDBACK.HELPFUL]:
+                                res?.answerFeedbackHelpfulReply,
+                            [KommunicateConstants.ANSWER_FEEDBACK.NOT_HELPFUL]:
+                                res?.answerFeedbackNotHelpfulReply,
+                        };
                         CURRENT_GROUP_DATA.isDialogflowCXBot = res?.dialogflowCXBot || false;
                     },
                     error: function () {
