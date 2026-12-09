@@ -11068,6 +11068,9 @@ const firstVisibleMsg = {
                 return conversationDetail;
             };
             _this.checkBotDetail = function (userId) {
+                // Another bot's reply flags must not be used while this bot's details are loading.
+                CURRENT_GROUP_DATA.answerFeedbackReplies = {};
+                CURRENT_GROUP_DATA.answerFeedbackRepliesBotId = userId;
                 mckUtils.ajax({
                     url: Kommunicate.getBaseUrl() + '/rest/ws/botdetails/' + userId,
                     type: 'get',
@@ -11098,12 +11101,15 @@ const firstVisibleMsg = {
                             appOptions,
                             res
                         );
-                        CURRENT_GROUP_DATA.answerFeedbackReplies = {
-                            [KommunicateConstants.ANSWER_FEEDBACK.HELPFUL]:
-                                res?.answerFeedbackHelpfulReply,
-                            [KommunicateConstants.ANSWER_FEEDBACK.NOT_HELPFUL]:
-                                res?.answerFeedbackNotHelpfulReply,
-                        };
+                        // A late response for a bot the user already left must not overwrite the current flags.
+                        if (CURRENT_GROUP_DATA.answerFeedbackRepliesBotId === userId) {
+                            CURRENT_GROUP_DATA.answerFeedbackReplies = {
+                                [KommunicateConstants.ANSWER_FEEDBACK.HELPFUL]:
+                                    res?.answerFeedbackHelpfulReply,
+                                [KommunicateConstants.ANSWER_FEEDBACK.NOT_HELPFUL]:
+                                    res?.answerFeedbackNotHelpfulReply,
+                            };
+                        }
                         CURRENT_GROUP_DATA.isDialogflowCXBot = res?.dialogflowCXBot || false;
                     },
                     error: function () {
