@@ -3829,29 +3829,7 @@ const firstVisibleMsg = {
                     customEvent && customEvent.customWelcomeEvent
                         ? customEvent.customWelcomeEvent
                         : 'WELCOME';
-                eventToTrigger &&
-                    window.Applozic.ALApiService.sendMessage({
-                        data: {
-                            message: {
-                                type: 5,
-                                contentType: 10,
-                                message: 'Event:' + eventToTrigger,
-                                groupId: CURRENT_GROUP_DATA.tabId,
-                                metadata: {
-                                    category: 'HIDDEN',
-                                    KM_TRIGGER_EVENT: eventToTrigger,
-                                    KM_CHAT_CONTEXT: JSON.stringify({
-                                        kmUserLocale: kommunicate._globals.userLocale,
-                                    }),
-                                },
-                                source: 1,
-                            },
-                        },
-                        success: function (response) {},
-                        error: function (error) {
-                            console.error(error);
-                        },
-                    });
+                eventToTrigger && Kommunicate.triggerBotEvent(eventToTrigger);
             }),
                 // change the conversation assignee
                 (_this.changeConversationAssignee = function (triggerWelcomeForceFully) {
@@ -11090,6 +11068,9 @@ const firstVisibleMsg = {
                 return conversationDetail;
             };
             _this.checkBotDetail = function (userId) {
+                // Another bot's reply flags must not be used while this bot's details are loading.
+                CURRENT_GROUP_DATA.answerFeedbackReplies = {};
+                CURRENT_GROUP_DATA.answerFeedbackRepliesBotId = userId;
                 mckUtils.ajax({
                     url: Kommunicate.getBaseUrl() + '/rest/ws/botdetails/' + userId,
                     type: 'get',
@@ -11120,6 +11101,15 @@ const firstVisibleMsg = {
                             appOptions,
                             res
                         );
+                        // A late response for a bot the user already left must not overwrite the current flags.
+                        if (CURRENT_GROUP_DATA.answerFeedbackRepliesBotId === userId) {
+                            CURRENT_GROUP_DATA.answerFeedbackReplies = {
+                                [KommunicateConstants.ANSWER_FEEDBACK.HELPFUL]:
+                                    res?.answerFeedbackHelpfulReply,
+                                [KommunicateConstants.ANSWER_FEEDBACK.NOT_HELPFUL]:
+                                    res?.answerFeedbackNotHelpfulReply,
+                            };
+                        }
                         CURRENT_GROUP_DATA.isDialogflowCXBot = res?.dialogflowCXBot || false;
                     },
                     error: function () {
