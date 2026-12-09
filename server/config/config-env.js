@@ -20,8 +20,6 @@ const configEnv = {
                 PROJECT: 'test-widget',
                 ORG: 'kommunicateio',
                 PROJECT: 'widget-test',
-                AUTH_TOKEN:
-                    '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',
                 enabled: false,
             },
             aws: {
@@ -51,8 +49,6 @@ const configEnv = {
                 enabled: true,
                 PROJECT: 'test-widget',
                 ORG: 'km-test',
-                AUTH_TOKEN:
-                    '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',
             },
             aws: {
                 cdnUrl: 'https://cdn-test.kommunicate.io',
@@ -81,8 +77,6 @@ const configEnv = {
                 enabled: true,
                 PROJECT: 'test-widget',
                 ORG: 'km-test',
-                AUTH_TOKEN:
-                    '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',
             },
             aws: {
                 cdnUrl: 'https://cdn-test.kommunicate.io',
@@ -111,8 +105,6 @@ const configEnv = {
                 PROJECT: 'test-widget',
                 ORG: 'kommunicateio',
                 PROJECT: 'widget-test',
-                AUTH_TOKEN:
-                    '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',
                 enabled: false,
             },
             aws: {
@@ -140,8 +132,6 @@ const configEnv = {
                 nameSpace: '9f71614ef8184d0cab00074555dad9a7',
                 dsn: 'https://9f71614ef8184d0cab00074555dad9a7@sentry.io/1321911',
                 enabled: false,
-                AUTH_TOKEN:
-                    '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',
                 PROJECT: 'chat-widget',
                 ORG: 'applozic',
             },
@@ -169,8 +159,6 @@ const configEnv = {
                 nameSpace: '9f71614ef8184d0cab00074555dad9a7',
                 dsn: 'https://9f71614ef8184d0cab00074555dad9a7@sentry.io/1321911',
                 enabled: true,
-                AUTH_TOKEN:
-                    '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',
                 PROJECT: 'chat-widget',
                 ORG: 'applozic',
             },
@@ -197,8 +185,6 @@ const configEnv = {
                 nameSpace: '9f71614ef8184d0cab00074555dad9a7',
                 dsn: 'https://9f71614ef8184d0cab00074555dad9a7@sentry.io/1321911',
                 enabled: false,
-                AUTH_TOKEN:
-                    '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',
                 PROJECT: 'chat-widget',
                 ORG: 'applozic',
             },
@@ -227,8 +213,6 @@ const configEnv = {
                 nameSpace: '9f71614ef8184d0cab00074555dad9a7',
                 dsn: 'https://9f71614ef8184d0cab00074555dad9a7@sentry.io/1321911',
                 enabled: false,
-                AUTH_TOKEN:
-                    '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',
                 PROJECT: 'chat-widget',
                 ORG: 'applozic',
             },
@@ -258,8 +242,6 @@ const configEnv = {
                     nameSpace: '9f71614ef8184d0cab00074555dad9a7',
                     dsn: 'https://9f71614ef8184d0cab00074555dad9a7@sentry.io/1321911',
                     enabled: false,
-                    AUTH_TOKEN:
-                        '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',
                     PROJECT: 'chat-widget',
                     ORG: 'applozic',
                 },
@@ -289,8 +271,6 @@ const configEnv = {
                 nameSpace: '9f71614ef8184d0cab00074555dad9a7',
                 dsn: 'https://9f71614ef8184d0cab00074555dad9a7@sentry.io/1321911',
                 enabled: false,
-                AUTH_TOKEN:
-                    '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',
                 PROJECT: 'chat-widget',
                 ORG: 'applozic',
             },
@@ -318,8 +298,6 @@ const configEnv = {
                 nameSpace: '9f71614ef8184d0cab00074555dad9a7',
                 dsn: 'https://9f71614ef8184d0cab00074555dad9a7@sentry.io/1321911',
                 enabled: false,
-                AUTH_TOKEN:
-                    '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',
                 PROJECT: 'chat-widget',
                 ORG: 'applozic',
             },

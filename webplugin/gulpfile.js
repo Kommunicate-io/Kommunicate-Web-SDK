@@ -65,7 +65,7 @@ const SENTRY_ENABLED = !!(sentryCfg && sentryCfg.enabled);
 
 const cli = SENTRY_ENABLED
     ? new SentryCli(null, {
-          authToken: sentryCfg.AUTH_TOKEN,
+          authToken: process.env.SENTRY_AUTH_TOKEN,
           org: sentryCfg.ORG,
           project: sentryCfg.PROJECT,
           sourcemaps: {
