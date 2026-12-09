@@ -62,6 +62,7 @@ const VERSIONED_BUNDLED_FONT_PATH = '../css/app/fonts/';
 
 let env = config.getEnvId() !== 'development';
 const SENTRY_ENABLED = !!(sentryCfg && sentryCfg.enabled);
+const IS_PROD_ENV = config.getEnvId().startsWith('prod');
 
 const cli = SENTRY_ENABLED
     ? new SentryCli(null, {
@@ -573,6 +574,12 @@ async function uploadSourceMaps(done) {
         done();
     } catch (error) {
         console.error('Failed to upload source maps:', error);
+        if (!IS_PROD_ENV) {
+            // Non-prod builds keep going when SENTRY_AUTH_TOKEN is missing or is not valid for the org
+            console.warn('Skipping source maps for this non-prod build.');
+            done();
+            return;
+        }
         done(error);
     }
 }
