@@ -43,12 +43,11 @@ const configEnv = {
         },
         thirdPartyIntegration: {
             sentry: {
-                nameSpace: '0494b01c401dbac92222bf85f41e26a0',
-                dsn:
-                    'https://0494b01c401dbac92222bf85f41e26a0@o4508295387480064.ingest.us.sentry.io/4508295388790784',
+                nameSpace: 'b1187d11fbdc4632b29259b258dd9053',
+                dsn: 'https://b1187d11fbdc4632b29259b258dd9053@o418176.ingest.us.sentry.io/5338197',
                 enabled: true,
-                PROJECT: 'test-widget',
-                ORG: 'km-test',
+                PROJECT: 'widget-test',
+                ORG: 'kommunicateio',
             },
             aws: {
                 cdnUrl: 'https://cdn-test.kommunicate.io',
@@ -71,12 +70,11 @@ const configEnv = {
         },
         thirdPartyIntegration: {
             sentry: {
-                nameSpace: '0494b01c401dbac92222bf85f41e26a0',
-                dsn:
-                    'https://0494b01c401dbac92222bf85f41e26a0@o4508295387480064.ingest.us.sentry.io/4508295388790784',
+                nameSpace: 'b1187d11fbdc4632b29259b258dd9053',
+                dsn: 'https://b1187d11fbdc4632b29259b258dd9053@o418176.ingest.us.sentry.io/5338197',
                 enabled: true,
-                PROJECT: 'test-widget',
-                ORG: 'km-test',
+                PROJECT: 'widget-test',
+                ORG: 'kommunicateio',
             },
             aws: {
                 cdnUrl: 'https://cdn-test.kommunicate.io',
