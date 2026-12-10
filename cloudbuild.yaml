@@ -5,8 +5,8 @@ options:
 # kommunicateio) and prod_agenticfirst (org applozic), so the token must belong to the org of the environment
 # being built. All other environments never use it.
 # Create a secret named SENTRY_AUTH_TOKEN in EVERY GCP project that runs this file, even for environments where
-# Sentry is off: the build fails before any step runs if the secret does not exist. Give the Cloud Build service
-# account the Secret Manager Secret Accessor role on it.
+# Sentry is off: the build step that uses it fails (nothing is deployed) if the secret does not exist or the build
+# service account cannot read it. Give the Cloud Build service account the Secret Manager Secret Accessor role.
 availableSecrets:
   secretManager:
     - versionName: projects/$PROJECT_ID/secrets/SENTRY_AUTH_TOKEN/versions/latest
