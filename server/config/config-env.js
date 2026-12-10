@@ -43,8 +43,8 @@ const configEnv = {
         },
         thirdPartyIntegration: {
             sentry: {
-                nameSpace: 'b1187d11fbdc4632b29259b258dd9053',
-                dsn: 'https://b1187d11fbdc4632b29259b258dd9053@o418176.ingest.us.sentry.io/5338197',
+                nameSpace: 'debda4e53f93d2542c9fd2d5f1ce770c',
+                dsn: 'https://debda4e53f93d2542c9fd2d5f1ce770c@o418176.ingest.us.sentry.io/5338197',
                 enabled: true,
                 PROJECT: 'widget-test',
                 ORG: 'kommunicateio',
@@ -70,8 +70,8 @@ const configEnv = {
         },
         thirdPartyIntegration: {
             sentry: {
-                nameSpace: 'b1187d11fbdc4632b29259b258dd9053',
-                dsn: 'https://b1187d11fbdc4632b29259b258dd9053@o418176.ingest.us.sentry.io/5338197',
+                nameSpace: 'debda4e53f93d2542c9fd2d5f1ce770c',
+                dsn: 'https://debda4e53f93d2542c9fd2d5f1ce770c@o418176.ingest.us.sentry.io/5338197',
                 enabled: true,
                 PROJECT: 'widget-test',
                 ORG: 'kommunicateio',
