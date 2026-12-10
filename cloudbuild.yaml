@@ -1,9 +1,12 @@
 options:
   logging: CLOUD_LOGGING_ONLY
 
-# Sentry token for the source-map upload. Create a secret named SENTRY_AUTH_TOKEN in each GCP project that
-# runs this build (prod project -> applozic org token, test project -> kommunicateio org token) and give the
-# Cloud Build service account the Secret Manager Secret Accessor role.
+# Sentry token for the source-map upload. Sentry is enabled only for test and test_agenticfirst (org
+# kommunicateio) and prod_agenticfirst (org applozic), so the token must belong to the org of the environment
+# being built. All other environments never use it.
+# Create a secret named SENTRY_AUTH_TOKEN in EVERY GCP project that runs this file, even for environments where
+# Sentry is off: the build fails before any step runs if the secret does not exist. Give the Cloud Build service
+# account the Secret Manager Secret Accessor role on it.
 availableSecrets:
   secretManager:
     - versionName: projects/$PROJECT_ID/secrets/SENTRY_AUTH_TOKEN/versions/latest
