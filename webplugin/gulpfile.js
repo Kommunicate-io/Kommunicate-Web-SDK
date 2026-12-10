@@ -545,9 +545,8 @@ gulp.task('generateBuildFiles', function (done) {
     done();
 });
 
-async function uploadSourceMaps(done) {
+async function uploadSourceMaps() {
     if (!SENTRY_ENABLED) {
-        done();
         return;
     }
 
@@ -571,28 +570,18 @@ async function uploadSourceMaps(done) {
         await cli.releases.finalize(KM_RELEASE_BRANCH);
 
         console.log('Source maps successfully uploaded to Sentry.');
-        done();
     } catch (error) {
         console.error('Failed to upload source maps:', error);
         if (!IS_PROD_ENV) {
-            // Non-prod builds keep going when SENTRY_AUTH_TOKEN is missing or is not valid for the org
+            // Non-prod builds keep going on ANY upload error (missing token, wrong org, invalid maps)
             console.warn('Skipping source maps for this non-prod build.');
-            done();
             return;
         }
-        done(error);
+        throw error;
     }
 }
 // Task to upload source maps to Sentry
-gulp.task('upload-sourcemaps', async function (done) {
-    try {
-        await uploadSourceMaps(done);
-        done();
-    } catch (error) {
-        console.error('Failed to upload source maps:', error);
-        done(error);
-    }
-});
+gulp.task('upload-sourcemaps', uploadSourceMaps);
 
 gulp.task('cleanFolder', function () {
     if (!fs.existsSync(buildDir)) {
