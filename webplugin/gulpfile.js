@@ -62,10 +62,11 @@ const VERSIONED_BUNDLED_FONT_PATH = '../css/app/fonts/';
 
 let env = config.getEnvId() !== 'development';
 const SENTRY_ENABLED = !!(sentryCfg && sentryCfg.enabled);
+const IS_PROD_ENV = config.getEnvId().startsWith('prod');
 
 const cli = SENTRY_ENABLED
     ? new SentryCli(null, {
-          authToken: sentryCfg.AUTH_TOKEN,
+          authToken: process.env.SENTRY_AUTH_TOKEN,
           org: sentryCfg.ORG,
           project: sentryCfg.PROJECT,
           sourcemaps: {
@@ -544,9 +545,8 @@ gulp.task('generateBuildFiles', function (done) {
     done();
 });
 
-async function uploadSourceMaps(done) {
+async function uploadSourceMaps() {
     if (!SENTRY_ENABLED) {
-        done();
         return;
     }
 
@@ -570,22 +570,18 @@ async function uploadSourceMaps(done) {
         await cli.releases.finalize(KM_RELEASE_BRANCH);
 
         console.log('Source maps successfully uploaded to Sentry.');
-        done();
     } catch (error) {
         console.error('Failed to upload source maps:', error);
-        done(error);
+        if (!IS_PROD_ENV) {
+            // Non-prod builds keep going on ANY upload error (missing token, wrong org, invalid maps)
+            console.warn('Skipping source maps for this non-prod build.');
+            return;
+        }
+        throw error;
     }
 }
 // Task to upload source maps to Sentry
-gulp.task('upload-sourcemaps', async function (done) {
-    try {
-        await uploadSourceMaps(done);
-        done();
-    } catch (error) {
-        console.error('Failed to upload source maps:', error);
-        done(error);
-    }
-});
+gulp.task('upload-sourcemaps', uploadSourceMaps);
 
 gulp.task('cleanFolder', function () {
     if (!fs.existsSync(buildDir)) {
