@@ -2283,29 +2283,22 @@ KommunicateUI = {
                 : kommunicateCommons.show('.mck-box-form-container');
         }
     },
+    // a state class, not the shared n-vis/vis, so other code that shows the message box can't undo it
     toggleTicketComposer: function (metadata, noteText) {
-        var composer = document.querySelector('.mck-box-form-container');
+        var isTicket = metadata.KM_TICKET === 'true';
         var note = document.getElementById('km-ticket-note');
-        var isTicket = metadata && metadata.KM_TICKET === 'true';
-        if (isTicket) {
-            if (!note) {
-                note = document.createElement('div');
-                note.id = 'km-ticket-note';
-                note.className = 'km-ticket-note';
-                note.setAttribute('role', 'status');
-                composer.parentNode.insertBefore(note, composer);
-            }
-            note.textContent = noteText || MCK_LABELS['offline.ticket'].ticketNote;
-            kommunicateCommons.show(note);
-            composer.classList.add('n-vis', 'km-ticket-hidden');
-            composer.classList.remove('vis');
-        } else {
-            note && kommunicateCommons.hide(note);
-            // only undo our own hiding; other rules (e.g. bot-only text area) manage the rest
-            if (composer.classList.contains('km-ticket-hidden')) {
-                composer.classList.remove('n-vis', 'km-ticket-hidden');
-            }
+        if (isTicket && !note) {
+            var composer = document.querySelector('.mck-box-form-container');
+            note = document.createElement('div');
+            note.id = 'km-ticket-note';
+            note.className = 'km-ticket-note';
+            note.setAttribute('role', 'status');
+            composer.parentNode.insertBefore(note, composer);
         }
+        isTicket && (note.textContent = noteText || MCK_LABELS['offline.ticket'].ticketNote);
+        document
+            .getElementById('mck-sidebox-content')
+            .classList.toggle('km-ticket-conversation', isTicket);
     },
     getHeaderCurrentCTAData: function () {
         var currentCTAKey;

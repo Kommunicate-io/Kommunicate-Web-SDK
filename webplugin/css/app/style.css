@@ -4481,7 +4481,19 @@ div#mck-rated:before {
   word-break: break-word;
 }
 
+#mck-sidebox-content.km-ticket-conversation .mck-box-form-container {
+  display: none !important;
+}
+#mck-sidebox-content.km-ticket-conversation .mck-agent-image-container,
+#mck-sidebox-content.km-ticket-conversation #mck-agent-status-text {
+  display: none;
+}
+#mck-sidebox-content.km-ticket-conversation .km-ticket-note {
+  display: block;
+}
+
 .km-ticket-note {
+  display: none;
   padding: 12px 16px;
   font-size: 13px;
   text-align: center;
