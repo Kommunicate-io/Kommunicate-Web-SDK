@@ -4262,7 +4262,9 @@ div#mck-rated:before {
 .km-offline-ticket-in-conversation .mck-box-form-container {
   visibility: hidden;
 }
-.km-offline-ticket-in-conversation .km-assignee-module {
+.km-offline-ticket-in-conversation .km-assignee-module,
+.km-offline-ticket-in-conversation .mck-agent-image-container,
+.km-offline-ticket-in-conversation #mck-agent-status-text {
   display: none;
 }
 
