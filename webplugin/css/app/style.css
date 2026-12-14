@@ -4259,6 +4259,10 @@ div#mck-rated:before {
   padding: 3px 16px;
 }
 
+#mck-sidebox-content.km-offline-ticket-open div#mck-tab-title.mck-tab-title {
+  max-width: none;
+}
+
 .km-offline-ticket-in-conversation .mck-box-form-container {
   visibility: hidden;
 }
@@ -4473,6 +4477,12 @@ div#mck-rated:before {
   cursor: default;
 }
 
+.km-offline-ticket-done {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .km-offline-ticket-success {
   margin: 16px 0 20px;
   font-size: 15px;
@@ -4484,9 +4494,8 @@ div#mck-rated:before {
 #mck-sidebox-content.km-ticket-conversation .mck-box-form-container {
   display: none !important;
 }
-#mck-sidebox-content.km-ticket-conversation .mck-agent-image-container,
-#mck-sidebox-content.km-ticket-conversation #mck-agent-status-text {
-  display: none;
+#mck-sidebox-content.km-ticket-conversation .mck-name-status-container {
+  visibility: hidden;
 }
 #mck-sidebox-content.km-ticket-conversation .km-ticket-note {
   display: block;

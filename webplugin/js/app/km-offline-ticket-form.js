@@ -1,6 +1,7 @@
 var KmOfflineTicketForm = (function () {
     var PANEL_ID = 'km-offline-ticket-panel';
     var IN_CONVERSATION_CLASS = 'km-offline-ticket-in-conversation';
+    var OPEN_CLASS = 'km-offline-ticket-open';
     var savedTitle = null;
     var SUBMIT_URL = '/rest/ws/offline-ticket';
     var AGENTS_ONLINE_URL = '/rest/ws/offline-ticket/agents-online';
@@ -56,7 +57,9 @@ var KmOfflineTicketForm = (function () {
     function close() {
         var panel = document.getElementById(PANEL_ID);
         panel && panel.parentNode.removeChild(panel);
-        document.getElementById('mck-sidebox-content').classList.remove(IN_CONVERSATION_CLASS);
+        document
+            .getElementById('mck-sidebox-content')
+            .classList.remove(IN_CONVERSATION_CLASS, OPEN_CLASS);
         if (savedTitle !== null) {
             document.getElementById('mck-tab-title').textContent = savedTitle;
             savedTitle = null;
@@ -133,6 +136,7 @@ var KmOfflineTicketForm = (function () {
 
     function showSuccess(body, form, labels, dismiss) {
         body.innerHTML = '';
+        body.classList.add('km-offline-ticket-done');
         body.appendChild(
             createElement(
                 'div',
@@ -270,6 +274,7 @@ var KmOfflineTicketForm = (function () {
         });
         panel.appendChild(sheet);
         container.appendChild(panel);
+        container.classList.add(OPEN_CLASS);
         if (options.conversationId) {
             container.classList.add(IN_CONVERSATION_CLASS);
             makeCollapsible(sheet, header, body, labels);
