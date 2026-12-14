@@ -249,7 +249,24 @@ $km-ticket-input-border: #d0d5dd;
     word-break: break-word;
 }
 
+// ticket conversation: handled by email, so no message box and no "online" assignee
+#mck-sidebox-content.km-ticket-conversation {
+    .mck-box-form-container {
+        display: none !important;
+    }
+
+    .mck-agent-image-container,
+    #mck-agent-status-text {
+        display: none;
+    }
+
+    .km-ticket-note {
+        display: block;
+    }
+}
+
 .km-ticket-note {
+    display: none;
     padding: 12px 16px;
     font-size: 13px;
     text-align: center;

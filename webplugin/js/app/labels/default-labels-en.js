@@ -223,7 +223,8 @@
             invalidEmail: 'Please enter a valid email address',
             error: "We couldn't send your message. Please try again.",
             rateLimited: "You've sent several messages already. Please try again later.",
-            ticketNote: "We've received your message and will reply by email.",
+            ticketNote:
+                'This conversation is now handled by email. Our team will reply to the email address you provided.',
         },
         'csat.rating': {
             RESOLVED_CONVERSATION_RATED: 'Conversation resolved and you rated it as',
