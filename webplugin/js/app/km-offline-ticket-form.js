@@ -5,10 +5,6 @@ var KmOfflineTicketForm = (function () {
     var SUBMIT_URL = '/rest/ws/offline-ticket';
     var AGENTS_ONLINE_URL = '/rest/ws/offline-ticket/agents-online';
     var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    var FLOW = {
-        FORM_BEFORE_CHAT: 'FORM_BEFORE_CHAT',
-        FORM_IN_CONVERSATION: 'FORM_IN_CONVERSATION',
-    };
 
     function request(type, path, data) {
         return new Promise(function (resolve, reject) {
@@ -215,12 +211,11 @@ var KmOfflineTicketForm = (function () {
                 )
             );
             sheet.appendChild(header);
-        } else {
-            // no conversation yet: the form's heading replaces "Conversations" in the widget header
-            var title = document.getElementById('mck-tab-title');
-            savedTitle = title.textContent;
-            title.textContent = form.heading;
         }
+        // the team is away, so the widget header names the form rather than "Conversations" or an offline agent
+        var title = document.getElementById('mck-tab-title');
+        savedTitle = title.textContent;
+        title.textContent = form.heading;
         var body = createElement('div', {
             id: 'km-offline-ticket-body',
             class: 'km-offline-ticket-body',
@@ -283,7 +278,6 @@ var KmOfflineTicketForm = (function () {
     }
 
     return {
-        FLOW: FLOW,
         getTeamState: getTeamState,
         open: open,
         close: close,

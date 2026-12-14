@@ -4284,7 +4284,7 @@ const firstVisibleMsg = {
             _this.startConversationOrTicket = function (startConversation, onDismiss) {
                 var form = getOfflineTicketForm();
                 var conversationDetail = mckGroupLayout.createGroupDefaultSettings();
-                if (!form?.enabled || form.flow !== KmOfflineTicketForm.FLOW.FORM_BEFORE_CHAT) {
+                if (!form?.enabled) {
                     startConversation(conversationDetail);
                     return;
                 }

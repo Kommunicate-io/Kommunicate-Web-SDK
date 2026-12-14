@@ -4,13 +4,16 @@ $km-ticket-muted: #475467;
 $km-ticket-error: #d92d20;
 $km-ticket-input-border: #d0d5dd;
 
-// the form takes the message box's place; the team is away, so no live-transfer notice
+// the form takes the message box's place
 .km-offline-ticket-in-conversation {
     .mck-box-form-container {
         visibility: hidden;
     }
 
-    .km-assignee-module {
+    // team is away: no live-transfer notice and no offline agent in the header
+    .km-assignee-module,
+    .mck-agent-image-container,
+    #mck-agent-status-text {
         display: none;
     }
 }
