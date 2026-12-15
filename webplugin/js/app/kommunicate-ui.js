@@ -1251,9 +1251,6 @@ KommunicateUI = {
     },
     setIndividualTitle: function (text) {
         var value = text || KommunicateUI.getLabel('conversations.title', 'Conversations');
-        if (KmOfflineTicketForm.holdTitle(value)) {
-            return;
-        }
         topBarManagerRef.setIndividualTitle(value);
     },
     resetConversationListTitle: function () {
@@ -2267,23 +2264,23 @@ KommunicateUI = {
             }, KommunicateConstants.AWS_IMAGE_URL_EXPIRY_TIME);
         });
     },
-    isBotAssignee: function (assignee, groupMembers) {
-        return (groupMembers || []).some(function (member) {
-            return (
-                member &&
-                member.userId === assignee &&
-                (member.roleType == KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.BOT ||
-                    member.role == KommunicateConstants.GROUP_ROLE.MODERATOR_OR_BOT)
-            );
-        });
-    },
     toggleVisibilityOfTextArea: function (assignee, groupMembers) {
         var isDisableTextAreaEnabled =
             kommunicate && kommunicate._globals && kommunicate._globals.disableTextArea;
-        if (isDisableTextAreaEnabled && assignee && groupMembers && groupMembers.length) {
-            KommunicateUI.isBotAssignee(assignee, groupMembers)
-                ? kommunicateCommons.hide('.mck-box-form-container')
-                : kommunicateCommons.show('.mck-box-form-container');
+        if (isDisableTextAreaEnabled && assignee && groupMembers) {
+            for (var i = 0; i < groupMembers.length; i++) {
+                if (
+                    groupMembers[i] &&
+                    groupMembers[i].userId === assignee &&
+                    (groupMembers[i].roleType == KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.BOT ||
+                        groupMembers[i].role == KommunicateConstants.GROUP_ROLE.MODERATOR_OR_BOT)
+                ) {
+                    kommunicateCommons.hide('.mck-box-form-container');
+                    break;
+                } else {
+                    kommunicateCommons.show('.mck-box-form-container');
+                }
+            }
         }
     },
     // a state class, not the shared n-vis/vis, so other code that shows the message box can't undo it
