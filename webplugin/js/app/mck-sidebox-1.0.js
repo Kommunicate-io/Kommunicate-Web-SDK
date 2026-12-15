@@ -12988,11 +12988,12 @@ const firstVisibleMsg = {
                                 Kommunicate.conversationHelper.status[
                                     conversationStatus.toUpperCase()
                                 ];
-                            // an agent moving a ticket to another status reopens the chat
+                            // an agent changing a ticket's status updates the message box
                             String($mck_msg_inner.data('mck-id')) ===
                                 String(resp.message.groupId) &&
                                 mckMessageService.applyTicketState({
                                     metadata: {
+                                        ...MCK_GROUP_MAP[resp.message.groupId]?.metadata,
                                         CONVERSATION_STATUS: CURRENT_GROUP_DATA.conversationStatus,
                                     },
                                 });
