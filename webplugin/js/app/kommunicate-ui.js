@@ -2285,7 +2285,8 @@ KommunicateUI = {
     },
     // a state class, not the shared n-vis/vis, so other code that shows the message box can't undo it
     toggleTicketComposer: function (metadata, noteText) {
-        var isTicket = metadata.KM_TICKET === 'true';
+        // status, not KM_TICKET: an agent can move a ticket back to a live chat
+        var isTicket = metadata.CONVERSATION_STATUS == Kommunicate.conversationHelper.status.TICKET;
         var note = document.getElementById('km-ticket-note');
         if (isTicket && !note) {
             var composer = document.querySelector('.mck-box-form-container');
