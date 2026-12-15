@@ -217,8 +217,6 @@
             submit: 'Send',
             sending: 'Sending...',
             close: 'Close',
-            minimize: 'Minimize form',
-            expand: 'Expand form',
             required: 'This field is required',
             invalidEmail: 'Please enter a valid email address',
             error: "We couldn't send your message. Please try again.",
