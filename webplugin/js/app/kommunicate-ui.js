@@ -1251,6 +1251,9 @@ KommunicateUI = {
     },
     setIndividualTitle: function (text) {
         var value = text || KommunicateUI.getLabel('conversations.title', 'Conversations');
+        if (KmOfflineTicketForm.holdTitle(value)) {
+            return;
+        }
         topBarManagerRef.setIndividualTitle(value);
     },
     resetConversationListTitle: function () {

@@ -66,6 +66,15 @@ var KmOfflineTicketForm = (function () {
         }
     }
 
+    // while the form is open, header title updates are kept for when it closes
+    function holdTitle(text) {
+        if (savedTitle === null) {
+            return false;
+        }
+        savedTitle = text;
+        return true;
+    }
+
     // the widget runs in an about:blank iframe
     function getPageUrl() {
         try {
@@ -120,7 +129,7 @@ var KmOfflineTicketForm = (function () {
             var message = '';
             if (field.required && !value) {
                 message = labels.required;
-            } else if (field.key === 'email' && !EMAIL_REGEX.test(value)) {
+            } else if (value && field.key === 'email' && !EMAIL_REGEX.test(value)) {
                 message = labels.invalidEmail;
             }
             error.textContent = message;
@@ -256,6 +265,10 @@ var KmOfflineTicketForm = (function () {
             })
                 .then(function () {
                     updateVisitor(values);
+                    // the visitor left this form while it was sending
+                    if (!panel.isConnected) {
+                        return;
+                    }
                     if (!options.conversationId) {
                         showSuccess(body, form, labels, dismiss);
                         return;
@@ -286,5 +299,6 @@ var KmOfflineTicketForm = (function () {
         getTeamState: getTeamState,
         open: open,
         close: close,
+        holdTitle: holdTitle,
     };
 })();
