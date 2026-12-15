@@ -73,7 +73,7 @@ var KmOfflineTicketForm = (function () {
         }
     }
 
-    function renderField(field) {
+    function renderField(field, value) {
         var id = 'km-offline-ticket-' + field.key;
         var wrapper = createElement('div', { class: 'km-offline-ticket-field' });
         var label = createElement('label', { for: id }, field.label);
@@ -86,6 +86,7 @@ var KmOfflineTicketForm = (function () {
             // same limits as Kommunicate-Server
             maxlength: field.type === 'textarea' ? '5000' : '500',
         });
+        input.value = value || '';
         if (field.type !== 'textarea') {
             input.setAttribute(
                 'type',
@@ -151,7 +152,7 @@ var KmOfflineTicketForm = (function () {
         closeButton.focus();
     }
 
-    function open(form, labels, onDismiss) {
+    function open(form, labels, onDismiss, values) {
         close();
         var dismiss = function () {
             close();
@@ -179,7 +180,7 @@ var KmOfflineTicketForm = (function () {
                 createElement('p', { class: 'km-offline-ticket-description' }, form.description)
             );
         fields.forEach(function (field) {
-            body.appendChild(renderField(field));
+            body.appendChild(renderField(field, values[field.key]));
         });
         var formError = createElement('div', { class: 'km-offline-ticket-error', role: 'alert' });
         var submit = createElement(
