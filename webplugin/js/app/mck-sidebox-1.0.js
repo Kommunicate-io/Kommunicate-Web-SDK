@@ -4337,8 +4337,39 @@ const firstVisibleMsg = {
                         startConversation(conversationDetail);
                         return;
                     }
-                    $mck_msg_inner.html('');
-                    KmOfflineTicketForm.open(form, MCK_LABELS['offline.ticket'], onDismiss);
+                    getVisitorDetails().then(function (values) {
+                        $mck_msg_inner.html('');
+                        KmOfflineTicketForm.open(
+                            form,
+                            MCK_LABELS['offline.ticket'],
+                            onDismiss,
+                            values
+                        );
+                    });
+                });
+            };
+
+            // what the visitor already gave, e.g. in the pre-chat form, keyed like the form's fields
+            var getVisitorDetails = function () {
+                return new Promise(function (resolve) {
+                    window.Applozic.ALApiService.getUserDetail({
+                        data: [MCK_USER_ID],
+                        success: function (data) {
+                            var user = (data.response && data.response[0]) || {};
+                            // anonymous visitors get a generated name
+                            var isPseudoName = /"pseudoName":"true"/.test(
+                                user.metadata?.KM_PSEUDO_USER
+                            );
+                            resolve({
+                                name: isPseudoName ? '' : user.displayName,
+                                email: user.email,
+                                phone: user.phoneNumber,
+                            });
+                        },
+                        error: function () {
+                            resolve({});
+                        },
+                    });
                 });
             };
 
