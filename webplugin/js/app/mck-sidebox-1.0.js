@@ -4329,7 +4329,10 @@ const firstVisibleMsg = {
                     startConversation(conversationDetail);
                     return;
                 }
-                getOfflineTeamState().then(function (team) {
+                // the team chosen through Kommunicate.updateSettings is the one the conversation will use
+                getOfflineTeamState(
+                    Kommunicate.updateConversationDetail(conversationDetail).teamId
+                ).then(function (team) {
                     if (!team.unavailable || team.botRouting) {
                         startConversation(conversationDetail);
                         return;
@@ -6349,13 +6352,6 @@ const firstVisibleMsg = {
                         assignee &&
                             groupUsers &&
                             KommunicateUI.toggleVisibilityOfTextArea(assignee, groupUsers);
-                        // not again when older messages load
-                        !params.startTime &&
-                            mckMessageService.applyTicketState(
-                                data.groupFeeds[0],
-                                groupUsers,
-                                data.message
-                            );
                         var currTabId = $mck_msg_inner.data('mck-id');
                         var isGroupTab = $mck_msg_inner.data('isgroup');
                         if (!params.isGroup || params.startTime) {
@@ -6366,6 +6362,15 @@ const firstVisibleMsg = {
                             typeof currTabId === 'undefined' ||
                             (params.tabId === currTabId && '' + isGroupTab === '' + params.isGroup)
                         ) {
+                            // only on opening a conversation: not for the list, older pages or reconnect refreshes
+                            individual &&
+                                !params.startTime &&
+                                !params.allowReload &&
+                                mckMessageService.applyTicketState(
+                                    data.groupFeeds[0],
+                                    groupUsers,
+                                    data.message
+                                );
                             if (
                                 data + '' === 'null' ||
                                 typeof data.message === 'undefined' ||
@@ -7580,6 +7585,8 @@ const firstVisibleMsg = {
 
             _this.loadTab = function (params, callback) {
                 mckMessageService.resetMessageSentToHumanAgent();
+                // new conversations skip loadMessageList, which sets the ticket state
+                KommunicateUI.toggleTicketComposer({});
                 var previousTabId = $mck_msg_inner.data('mck-id');
                 if (appOptions.voiceChat && previousTabId != params.tabId) {
                     kmVoiceMessageHandler.resetQueuedVoiceMessages();
