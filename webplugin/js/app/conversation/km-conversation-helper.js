@@ -16,7 +16,6 @@ Kommunicate.conversationHelper = {
         ARCHIVE: 5,
         UNRESPONDED: 6,
         WAITING: 7,
-        TICKET: 20,
     },
 
     isConversationClosed: function (group) {

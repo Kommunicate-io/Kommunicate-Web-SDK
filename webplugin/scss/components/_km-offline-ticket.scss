@@ -1,15 +1,12 @@
-$km-ticket-border: #eaecf0;
 $km-ticket-text: #344054;
 $km-ticket-muted: #475467;
 $km-ticket-error: #d92d20;
 $km-ticket-input-border: #d0d5dd;
 
-// the form's heading replaces the agent name, which is capped at 140px
 #mck-sidebox-content.km-offline-ticket-open div#mck-tab-title.mck-tab-title {
     max-width: none;
 }
 
-// the form fills the widget below the header
 .km-offline-ticket-panel {
     position: absolute;
     right: 0;
@@ -58,7 +55,6 @@ $km-ticket-input-border: #d0d5dd;
         }
     }
 
-    // explicit colours: the widget's global input styles would otherwise grey these out
     input,
     textarea {
         width: 100%;
@@ -74,7 +70,6 @@ $km-ticket-input-border: #d0d5dd;
         box-shadow: none;
         resize: vertical;
 
-        // #mck-sidebox to beat the widget's focus-visible reset (border-radius: 0; box-shadow: none)
         #mck-sidebox &:focus {
             outline: none;
             border-color: var(--km-primary-color, #5553b7);
@@ -102,7 +97,6 @@ $km-ticket-input-border: #d0d5dd;
     }
 }
 
-// nested under the panel to beat `.mck-sidebox button { color: inherit; font: inherit }`
 .km-offline-ticket-panel .km-offline-ticket-submit {
     width: 100%;
     box-sizing: border-box;
@@ -135,30 +129,4 @@ $km-ticket-input-border: #d0d5dd;
     text-align: center;
     color: $km-ticket-text;
     word-break: break-word;
-}
-
-// ticket conversation: handled by email, so no message box and no "online" assignee
-#mck-sidebox-content.km-ticket-conversation {
-    .mck-box-form-container {
-        display: none !important;
-    }
-
-    // no live assignee to show (tickets stay with the default bot)
-    .mck-name-status-container {
-        visibility: hidden;
-    }
-
-    .km-ticket-note {
-        display: block;
-    }
-}
-
-.km-ticket-note {
-    display: none;
-    padding: 12px 16px;
-    font-size: 13px;
-    text-align: center;
-    color: $km-ticket-muted;
-    background: #f9fafb;
-    border-top: 1px solid $km-ticket-border;
 }

@@ -2283,28 +2283,6 @@ KommunicateUI = {
             }
         }
     },
-    // a state class, not the shared n-vis/vis, so other code that shows the message box can't undo it
-    toggleTicketComposer: function (metadata, noteText) {
-        // an agent can move a ticket back to a live chat; a closed ticket stays closed,
-        // since replying would reopen it with the bot that holds tickets
-        var status = Kommunicate.conversationHelper.status;
-        var isTicket =
-            metadata.CONVERSATION_STATUS == status.TICKET ||
-            (metadata.KM_TICKET === 'true' && metadata.CONVERSATION_STATUS == status.CLOSED);
-        var note = document.getElementById('km-ticket-note');
-        if (isTicket && !note) {
-            var composer = document.querySelector('.mck-box-form-container');
-            note = document.createElement('div');
-            note.id = 'km-ticket-note';
-            note.className = 'km-ticket-note';
-            note.setAttribute('role', 'status');
-            composer.parentNode.insertBefore(note, composer);
-        }
-        isTicket && (note.textContent = noteText || MCK_LABELS['offline.ticket'].ticketNote);
-        document
-            .getElementById('mck-sidebox-content')
-            .classList.toggle('km-ticket-conversation', isTicket);
-    },
     getHeaderCurrentCTAData: function () {
         var currentCTAKey;
         var currentCTA;

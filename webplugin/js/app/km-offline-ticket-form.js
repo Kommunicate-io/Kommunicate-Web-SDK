@@ -21,7 +21,6 @@ var KmOfflineTicketForm = (function () {
         });
     }
 
-    // textContent only: labels and values come from settings and visitors
     function createElement(tag, attributes, text) {
         var element = document.createElement(tag);
         Object.keys(attributes || {}).forEach(function (name) {
@@ -33,7 +32,6 @@ var KmOfflineTicketForm = (function () {
         return element;
     }
 
-    // the team is away when it's outside business hours or nobody is online
     function getTeamState(getTeamAvailability) {
         return Promise.all([getTeamAvailability(), request('GET', AGENTS_ONLINE_URL)]).then(
             function (results) {
@@ -63,16 +61,6 @@ var KmOfflineTicketForm = (function () {
         }
     }
 
-    // the widget runs in an about:blank iframe
-    function getPageUrl() {
-        try {
-            var url = window.parent.location.href;
-            return /^https?:/.test(url) ? url : '';
-        } catch (e) {
-            return '';
-        }
-    }
-
     function renderField(field, value) {
         var id = 'km-offline-ticket-' + field.key;
         var wrapper = createElement('div', { class: 'km-offline-ticket-field' });
@@ -83,7 +71,6 @@ var KmOfflineTicketForm = (function () {
         var input = createElement(field.type === 'textarea' ? 'textarea' : 'input', {
             id: id,
             name: field.key,
-            // same limits as Kommunicate-Server
             maxlength: field.type === 'textarea' ? '5000' : '500',
         });
         input.value = value || '';
@@ -163,14 +150,12 @@ var KmOfflineTicketForm = (function () {
             return field.enabled;
         });
         var panel = createElement('div', { id: PANEL_ID, class: 'km-offline-ticket-panel' });
-        // header height varies by layout
         panel.style.top = container.querySelector('.mck-box-top').offsetHeight + 'px';
         var sheet = createElement('form', {
             'class': 'km-offline-ticket-sheet',
             'novalidate': 'true',
             'aria-labelledby': 'mck-tab-title',
         });
-        // the team is away, so the widget header names the form rather than "Conversations" or an offline agent
         var title = document.getElementById('mck-tab-title');
         savedTitle = title.textContent;
         title.textContent = form.heading;
@@ -200,7 +185,7 @@ var KmOfflineTicketForm = (function () {
             submit.setAttribute('disabled', 'true');
             submit.textContent = labels.sending;
             formError.textContent = '';
-            request('POST', SUBMIT_URL, { values: values, pageUrl: getPageUrl() })
+            request('POST', SUBMIT_URL, { values: values })
                 .then(function () {
                     updateVisitor(values);
                     showSuccess(body, form, labels, dismiss);
