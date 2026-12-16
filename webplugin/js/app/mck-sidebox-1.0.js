@@ -4296,7 +4296,10 @@ const firstVisibleMsg = {
             _this.getTeamAvailability = function (teamId) {
                 return _this.getTeamBusinessSettings(teamId).then(function (teamSettings) {
                     return {
-                        botRouting: !!(teamSettings && teamSettings.botRouting),
+                        botRouting:
+                            !!teamSettings?.botRouting &&
+                            !!teamSettings.botRoutingDefaultAssignee &&
+                            teamSettings.botRoutingDefaultAssignee !== 'bot',
                         outsideBusinessHours:
                             kommunicateCommons.hasBusinessHoursAccess(INIT_APP_DATA) &&
                             !!teamSettings &&
@@ -4316,7 +4319,6 @@ const firstVisibleMsg = {
                 return KmOfflineTicketForm.getTeamState(function () {
                     return _this.getTeamAvailability(teamId);
                 }).catch(function (error) {
-                    // never block the chat because the availability check failed
                     console.error('offline availability check failed', error);
                     return {};
                 });
@@ -4329,7 +4331,6 @@ const firstVisibleMsg = {
                     startConversation(conversationDetail);
                     return;
                 }
-                // the team chosen through Kommunicate.updateSettings is the one the conversation will use
                 getOfflineTeamState(
                     Kommunicate.updateConversationDetail(conversationDetail).teamId
                 ).then(function (team) {
@@ -4349,14 +4350,12 @@ const firstVisibleMsg = {
                 });
             };
 
-            // what the visitor already gave, e.g. in the pre-chat form, keyed like the form's fields
             var getVisitorDetails = function () {
                 return new Promise(function (resolve) {
                     window.Applozic.ALApiService.getUserDetail({
                         data: [MCK_USER_ID],
                         success: function (data) {
                             var user = (data.response && data.response[0]) || {};
-                            // anonymous visitors get a generated name
                             var isPseudoName = /"pseudoName":"true"/.test(
                                 user.metadata?.KM_PSEUDO_USER
                             );
@@ -4371,13 +4370,6 @@ const firstVisibleMsg = {
                         },
                     });
                 });
-            };
-
-            _this.applyTicketState = function (groupFeed) {
-                KommunicateUI.toggleTicketComposer(
-                    (groupFeed && groupFeed.metadata) || {},
-                    getOfflineTicketForm()?.successMessage
-                );
             };
 
             _this.handleBusinessHoursBannerShow = function () {
@@ -6346,11 +6338,6 @@ const firstVisibleMsg = {
                             typeof currTabId === 'undefined' ||
                             (params.tabId === currTabId && '' + isGroupTab === '' + params.isGroup)
                         ) {
-                            // only on opening a conversation: not for the list, older pages or reconnect refreshes
-                            individual &&
-                                !params.startTime &&
-                                !params.allowReload &&
-                                mckMessageService.applyTicketState(data.groupFeeds[0]);
                             if (
                                 data + '' === 'null' ||
                                 typeof data.message === 'undefined' ||
@@ -7565,8 +7552,6 @@ const firstVisibleMsg = {
 
             _this.loadTab = function (params, callback) {
                 mckMessageService.resetMessageSentToHumanAgent();
-                // new conversations skip loadMessageList, which sets the ticket state
-                KommunicateUI.toggleTicketComposer({});
                 var previousTabId = $mck_msg_inner.data('mck-id');
                 if (appOptions.voiceChat && previousTabId != params.tabId) {
                     kmVoiceMessageHandler.resetQueuedVoiceMessages();
@@ -13019,15 +13004,6 @@ const firstVisibleMsg = {
                                 Kommunicate.conversationHelper.status[
                                     conversationStatus.toUpperCase()
                                 ];
-                            // an agent changing a ticket's status updates the message box
-                            String($mck_msg_inner.data('mck-id')) ===
-                                String(resp.message.groupId) &&
-                                mckMessageService.applyTicketState({
-                                    metadata: {
-                                        ...MCK_GROUP_MAP[resp.message.groupId]?.metadata,
-                                        CONVERSATION_STATUS: CURRENT_GROUP_DATA.conversationStatus,
-                                    },
-                                });
                             if (
                                 resp.message.metadata.KM_STATUS ===
                                 KommunicateConstants.CONVERSATION_CLOSED_STATUS
