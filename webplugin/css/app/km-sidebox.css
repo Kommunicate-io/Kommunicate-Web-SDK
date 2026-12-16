@@ -106,9 +106,10 @@
 #km-business-hour-box {
     background-color: #5f46f8;
     color: #fff;
-    padding: 20px;
-    font-size: 16px;
-    font-weight: 500;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
 }
 
 @keyframes km-typing-anim {
