@@ -6614,11 +6614,14 @@ const firstVisibleMsg = {
                     detailOfAssignedUser.roleType ===
                         KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.APPLICATION_WEB_ADMIN
                 ) {
+                    // `connected` only says the agent's socket is up (e.g. a Dashboard tab is open),
+                    // so an agent who set themselves Offline can still be connected.
                     if (
-                        typeof detailOfAssignedUser !== 'undefined' &&
-                        detailOfAssignedUser.connected == true
+                        detailOfAssignedUser.connected == true &&
+                        detailOfAssignedUser.availabilityStatus !=
+                            KommunicateConstants.AGENT_STATUS.offline
                     ) {
-                        // connected == false ? offline : availabilityStatus == away ? away : online
+                        // not connected or set offline ? offline : set away ? away : online
                         data.availabilityStatus =
                             detailOfAssignedUser.availabilityStatus ==
                             KommunicateConstants.AGENT_STATUS.away
