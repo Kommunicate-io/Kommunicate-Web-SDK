@@ -1530,13 +1530,25 @@ KommunicateUI = {
         }
     },
 
+    loadTeamIdAndHandleWaitingQueueMessage: function (groupId) {
+        kommunicate.client.getChatListByGroupId({ groupId: groupId }, function (err, result) {
+            const teamId = result?.groupFeeds?.[0]?.metadata?.KM_TEAM_ID;
+            if (!teamId) return;
+            CURRENT_GROUP_DATA.teamId = teamId;
+            KommunicateUI.handleWaitingQueueMessage();
+        });
+    },
     handleWaitingQueueMessage: function () {
         var group = CURRENT_GROUP_DATA;
         var groupId = group && group.tabId;
         var waitingStatus =
             group && group.conversationStatus == Kommunicate.conversationHelper.status.WAITING;
         const teamId = CURRENT_GROUP_DATA?.teamId;
-        if (!teamId) return;
+        if (!teamId) {
+            // A conversation created without a team only gets its team when it is queued.
+            waitingStatus && KommunicateUI.loadTeamIdAndHandleWaitingQueueMessage(groupId);
+            return;
+        }
         let waitingListEndpoint = `/rest/ws/group/waiting/list?teamId=${teamId}`;
         window.Applozic.ALApiService.ajax({
             type: 'GET',
