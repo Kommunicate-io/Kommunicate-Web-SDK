@@ -6615,22 +6615,17 @@ const firstVisibleMsg = {
                         KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.APPLICATION_WEB_ADMIN
                 ) {
                     // `connected` only says the agent's socket is up (e.g. a Dashboard tab is open),
-                    // so an agent who set themselves Offline can still be connected.
-                    if (
-                        detailOfAssignedUser.connected == true &&
-                        detailOfAssignedUser.availabilityStatus !=
-                            KommunicateConstants.AGENT_STATUS.offline
-                    ) {
-                        // not connected or set offline ? offline : set away ? away : online
-                        data.availabilityStatus =
-                            detailOfAssignedUser.availabilityStatus ==
-                            KommunicateConstants.AGENT_STATUS.away
-                                ? KommunicateConstants.AVAILABILITY_STATUS.AWAY
-                                : KommunicateConstants.AVAILABILITY_STATUS.ONLINE;
-                    } else {
-                        data.availabilityStatus = KommunicateConstants.AVAILABILITY_STATUS.OFFLINE;
-                        data.isAgentOffline = true;
-                    }
+                    // so the availability status the agent set decides offline/away/online.
+                    data.availabilityStatus =
+                        detailOfAssignedUser.connected == true
+                            ? KommunicateConstants.APPLOZIC_USER_STATUS[
+                                  detailOfAssignedUser.availabilityStatus
+                              ] || KommunicateConstants.AVAILABILITY_STATUS.ONLINE
+                            : KommunicateConstants.AVAILABILITY_STATUS.OFFLINE;
+                    // Same rule as the realtime status path (APPLOZIC_25): offline and away both count
+                    // as "agent not available", so the away message lookup can't flip the header to online.
+                    data.isAgentOffline =
+                        data.availabilityStatus !== KommunicateConstants.AVAILABILITY_STATUS.ONLINE;
                 }
                 typeof callback == 'function' && callback(data);
             };
