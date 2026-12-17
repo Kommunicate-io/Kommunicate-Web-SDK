@@ -230,6 +230,7 @@ KommunicateConstants = {
     AGENT_STATUS: {
         offline: 0,
         online: 1,
+        away: 2,
     },
     HEADER_PRIMARY_CTA: {
         [HEADER_CTA.FAQ]: {
