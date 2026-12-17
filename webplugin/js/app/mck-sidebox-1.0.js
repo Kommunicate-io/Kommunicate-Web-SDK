@@ -4247,17 +4247,25 @@ const firstVisibleMsg = {
                 return setting;
             };
 
+            _this.getTeamBusinessSettings = function (teamId) {
+                return new Promise(function (resolve, reject) {
+                    window.Applozic.ALApiService.ajax({
+                        type: 'GET',
+                        url: MCK_BASE_URL + BUSINESS_HOURS_URL,
+                        global: false,
+                        contentType: 'application/json',
+                        success: function (data) {
+                            resolve(_this.getBusinessHourSetting(data?.response, teamId));
+                        },
+                        error: reject,
+                    });
+                });
+            };
+
             _this.handleBusinessHours = function () {
-                window.Applozic.ALApiService.ajax({
-                    type: 'GET',
-                    url: MCK_BASE_URL + BUSINESS_HOURS_URL,
-                    global: false,
-                    contentType: 'application/json',
-                    success: function (data) {
-                        const teamSettings = _this.getBusinessHourSetting(
-                            data?.response,
-                            CURRENT_GROUP_DATA.teamId
-                        );
+                _this
+                    .getTeamBusinessSettings(CURRENT_GROUP_DATA.teamId)
+                    .then(function (teamSettings) {
                         isBusinessHourAvailable = kommunicateCommons.hasBusinessHoursAccess(
                             INIT_APP_DATA
                         );
@@ -4279,10 +4287,88 @@ const firstVisibleMsg = {
                         } else {
                             mckMessageService.stopBusinessHoursTimer();
                         }
-                    },
-                    error: function (data) {
-                        console.error(data);
-                    },
+                    })
+                    .catch(function (error) {
+                        console.error(error);
+                    });
+            };
+
+            _this.getTeamAvailability = function (teamId) {
+                return _this.getTeamBusinessSettings(teamId).then(function (teamSettings) {
+                    return {
+                        botRouting:
+                            !!teamSettings?.botRouting &&
+                            !!teamSettings.botRoutingDefaultAssignee &&
+                            teamSettings.botRoutingDefaultAssignee !== 'bot',
+                        outsideBusinessHours:
+                            kommunicateCommons.hasBusinessHoursAccess(INIT_APP_DATA) &&
+                            !!teamSettings &&
+                            !_this.isWithinBusinessHours(teamSettings),
+                    };
+                });
+            };
+
+            var getOfflineTicketForm = function () {
+                return appOptions.appSettings?.chatWidget?.offlineTicketForm;
+            };
+
+            var getOfflineTeamState = function (teamId) {
+                if (!getOfflineTicketForm()?.enabled) {
+                    return Promise.resolve({});
+                }
+                return KmOfflineTicketForm.getTeamState(function () {
+                    return _this.getTeamAvailability(teamId);
+                }).catch(function (error) {
+                    console.error('offline availability check failed', error);
+                    return {};
+                });
+            };
+
+            _this.startConversationOrTicket = function (startConversation, onDismiss) {
+                var form = getOfflineTicketForm();
+                var conversationDetail = mckGroupLayout.createGroupDefaultSettings();
+                if (!form?.enabled) {
+                    startConversation(conversationDetail);
+                    return;
+                }
+                getOfflineTeamState(
+                    Kommunicate.updateConversationDetail(conversationDetail).teamId
+                ).then(function (team) {
+                    if (!team.unavailable || team.botRouting) {
+                        startConversation(conversationDetail);
+                        return;
+                    }
+                    getVisitorDetails().then(function (values) {
+                        $mck_msg_inner.html('');
+                        KmOfflineTicketForm.open(
+                            form,
+                            MCK_LABELS['offline.ticket'],
+                            onDismiss,
+                            values
+                        );
+                    });
+                });
+            };
+
+            var getVisitorDetails = function () {
+                return new Promise(function (resolve) {
+                    window.Applozic.ALApiService.getUserDetail({
+                        data: [MCK_USER_ID],
+                        success: function (data) {
+                            var user = (data.response && data.response[0]) || {};
+                            var isPseudoName = /"pseudoName":"true"/.test(
+                                user.metadata?.KM_PSEUDO_USER
+                            );
+                            resolve({
+                                name: isPseudoName ? '' : user.displayName,
+                                email: user.email,
+                                phone: user.phoneNumber,
+                            });
+                        },
+                        error: function () {
+                            resolve({});
+                        },
+                    });
                 });
             };
 
@@ -4374,12 +4460,18 @@ const firstVisibleMsg = {
                             }
                         } else {
                             console.log('No conversation found, creating a new one.');
-                            var conversationDetail = mckGroupLayout.createGroupDefaultSettings();
-                            mckMessageService.createNewConversation(
-                                conversationDetail,
-                                function (groupId) {
-                                    callback();
-                                }
+                            mckMessageService.startConversationOrTicket(
+                                function (conversationDetail) {
+                                    mckMessageService.createNewConversation(
+                                        conversationDetail,
+                                        function (groupId) {
+                                            callback();
+                                        }
+                                    );
+                                },
+                                result.response.length == 0
+                                    ? mckMessageService.closeSideBox
+                                    : undefined
                             );
                         }
                     } else if (result.response.length == 1) {
@@ -4571,18 +4663,22 @@ const firstVisibleMsg = {
                         skipEmptyStateToggle: true,
                         skipConversationListView: true,
                     });
-                    var conversationDetail = mckGroupLayout.createGroupDefaultSettings();
-                    _this.createNewConversation(conversationDetail, function (conversationId) {
-                        if (typeof onConversationCreated === 'function') {
-                            onConversationCreated(conversationId);
-                        }
-                        KommunicateUI.setHasConversationHistory(true);
-                        typeof setActiveSubsectionState === 'function' &&
-                            setActiveSubsectionState('conversation-individual');
-                        KommunicateUI.showChat && KommunicateUI.showChat();
-                    });
-                    $applozic('#mck-msg-new').attr('disabled', true);
-                    mckInit.clearMsgTriggerAndChatPopuTimeouts();
+                    _this.startConversationOrTicket(function (conversationDetail) {
+                        _this.createNewConversation(conversationDetail, function (conversationId) {
+                            if (typeof onConversationCreated === 'function') {
+                                onConversationCreated(conversationId);
+                            }
+                            KommunicateUI.setHasConversationHistory(true);
+                            typeof setActiveSubsectionState === 'function' &&
+                                setActiveSubsectionState('conversation-individual');
+                            KommunicateUI.showChat && KommunicateUI.showChat();
+                        });
+                        $applozic('#mck-msg-new').attr('disabled', true);
+                        mckInit.clearMsgTriggerAndChatPopuTimeouts();
+                    }, goBackToConversationList);
+                }
+                function goBackToConversationList() {
+                    $applozic('#mck-conversation-back-btn').trigger('click');
                 }
                 function handleStartNewConversation(event) {
                     event && typeof event.preventDefault === 'function' && event.preventDefault();
@@ -5261,6 +5357,7 @@ const firstVisibleMsg = {
                 });
                 $applozic(d).on('click', '#mck-conversation-back-btn', function (e) {
                     e.preventDefault();
+                    KmOfflineTicketForm.close();
                     mckMessageService.stopBusinessHoursTimer();
                     kommunicateCommons.hide($mck_business_hours_box, '.km-header-cta');
                     CURRENT_GROUP_DATA.isWaitingQueue = false;
@@ -5523,6 +5620,7 @@ const firstVisibleMsg = {
             _this.closeSideBox = function () {
                 Kommunicate.richMsgEventHandler.cancelWebCall();
                 kommunicateCommons.setWidgetStateOpen(false);
+                KmOfflineTicketForm.close();
                 MCK_MAINTAIN_ACTIVE_CONVERSATION_STATE &&
                     kmLocalStorage.removeItemFromLocalStorage('mckActiveConversationInfo');
                 KommunicateUI.hideAwayMessage();

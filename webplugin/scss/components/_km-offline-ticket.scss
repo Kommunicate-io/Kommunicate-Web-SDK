@@ -1,0 +1,132 @@
+$km-ticket-text: #344054;
+$km-ticket-muted: #475467;
+$km-ticket-error: #d92d20;
+$km-ticket-input-border: #d0d5dd;
+
+#mck-sidebox-content.km-offline-ticket-open div#mck-tab-title.mck-tab-title {
+    max-width: none;
+}
+
+.km-offline-ticket-panel {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    display: flex;
+    background: #fff;
+}
+
+.km-offline-ticket-sheet {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+.km-offline-ticket-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.km-offline-ticket-description {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: $km-ticket-muted;
+    word-break: break-word;
+}
+
+.km-offline-ticket-field {
+    margin-bottom: 12px;
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+        font-weight: 400;
+        color: $km-ticket-text;
+
+        span {
+            color: $km-ticket-error;
+        }
+    }
+
+    input,
+    textarea {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 8px 10px;
+        border: 1px solid $km-ticket-input-border;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        color: #101828;
+        background: #fff;
+        box-shadow: none;
+        resize: vertical;
+
+        #mck-sidebox &:focus {
+            outline: none;
+            border-color: var(--km-primary-color, #5553b7);
+            border-radius: 8px;
+            box-shadow: 0 0 0 3px rgba(85, 83, 183, 0.12);
+        }
+
+        &[aria-invalid='true'] {
+            border-color: $km-ticket-error;
+        }
+    }
+
+    textarea {
+        min-height: 88px;
+    }
+}
+
+.km-offline-ticket-error {
+    margin-top: 4px;
+    font-size: 12px;
+    color: $km-ticket-error;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.km-offline-ticket-panel .km-offline-ticket-submit {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 4px;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    color: #fff;
+    background: var(--km-primary-color, #5553b7);
+    cursor: pointer;
+
+    &[disabled] {
+        opacity: 0.6;
+        cursor: default;
+    }
+}
+
+.km-offline-ticket-done {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.km-offline-ticket-success {
+    margin: 16px 0 20px;
+    font-size: 15px;
+    text-align: center;
+    color: $km-ticket-text;
+    word-break: break-word;
+}
