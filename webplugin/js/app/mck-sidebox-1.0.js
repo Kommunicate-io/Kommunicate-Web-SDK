@@ -6610,7 +6610,12 @@ const firstVisibleMsg = {
                         typeof detailOfAssignedUser !== 'undefined' &&
                         detailOfAssignedUser.connected == true
                     ) {
-                        data.availabilityStatus = KommunicateConstants.AVAILABILITY_STATUS.ONLINE;
+                        // connected == false ? offline : availabilityStatus == away ? away : online
+                        data.availabilityStatus =
+                            detailOfAssignedUser.availabilityStatus ==
+                            KommunicateConstants.AGENT_STATUS.away
+                                ? KommunicateConstants.AVAILABILITY_STATUS.AWAY
+                                : KommunicateConstants.AVAILABILITY_STATUS.ONLINE;
                     } else {
                         data.availabilityStatus = KommunicateConstants.AVAILABILITY_STATUS.OFFLINE;
                         data.isAgentOffline = true;
@@ -6682,18 +6687,6 @@ const firstVisibleMsg = {
                     updateConversationHeaderParams.availabilityStatus =
                         KommunicateConstants.AVAILABILITY_STATUS.ONLINE;
                 } else {
-                    // availabilityStatus = 0 | 1;
-                    // connected == false ? offline : availabilityStatus == 1 ? online :away
-
-                    updateConversationHeaderParams.availabilityStatus = data.connected
-                        ? KommunicateConstants.AVAILABILITY_STATUS.ONLINE
-                        : KommunicateConstants.AVAILABILITY_STATUS.OFFLINE;
-
-                    if (data.availabilityStatus == KommunicateConstants.AGENT_STATUS.away) {
-                        updateConversationHeaderParams.availabilityStatus =
-                            KommunicateConstants.AVAILABILITY_STATUS.AWAY;
-                    }
-
                     genAiService.enableTextArea(true);
                     CURRENT_GROUP_DATA.TOKENIZE_RESPONSE = false; // when assigned to agent
                 }
