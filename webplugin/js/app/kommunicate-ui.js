@@ -1533,7 +1533,9 @@ KommunicateUI = {
     loadTeamIdAndHandleWaitingQueueMessage: function (groupId) {
         kommunicate.client.getChatListByGroupId({ groupId: groupId }, function (err, result) {
             const teamId = result?.groupFeeds?.[0]?.metadata?.KM_TEAM_ID;
-            if (!teamId) return;
+            // The visitor may have opened another conversation, or its team may have arrived,
+            // while this request was pending.
+            if (!teamId || CURRENT_GROUP_DATA.tabId != groupId || CURRENT_GROUP_DATA.teamId) return;
             CURRENT_GROUP_DATA.teamId = teamId;
             KommunicateUI.handleWaitingQueueMessage();
         });
