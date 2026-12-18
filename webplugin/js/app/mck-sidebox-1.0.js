@@ -6712,15 +6712,18 @@ const firstVisibleMsg = {
                     detailOfAssignedUser.roleType ===
                         KommunicateConstants.APPLOZIC_USER_ROLE_TYPE.APPLICATION_WEB_ADMIN
                 ) {
-                    if (
-                        typeof detailOfAssignedUser !== 'undefined' &&
+                    // `connected` only says the agent's socket is up (e.g. a Dashboard tab is open),
+                    // so the availability status the agent set decides offline/away/online.
+                    data.availabilityStatus =
                         detailOfAssignedUser.connected == true
-                    ) {
-                        data.availabilityStatus = KommunicateConstants.AVAILABILITY_STATUS.ONLINE;
-                    } else {
-                        data.availabilityStatus = KommunicateConstants.AVAILABILITY_STATUS.OFFLINE;
-                        data.isAgentOffline = true;
-                    }
+                            ? KommunicateConstants.APPLOZIC_USER_STATUS[
+                                  detailOfAssignedUser.availabilityStatus
+                              ] || KommunicateConstants.AVAILABILITY_STATUS.ONLINE
+                            : KommunicateConstants.AVAILABILITY_STATUS.OFFLINE;
+                    // Same rule as the realtime status path (APPLOZIC_25): offline and away both count
+                    // as "agent not available", so the away message lookup can't flip the header to online.
+                    data.isAgentOffline =
+                        data.availabilityStatus !== KommunicateConstants.AVAILABILITY_STATUS.ONLINE;
                 }
                 typeof callback == 'function' && callback(data);
             };
@@ -6789,18 +6792,6 @@ const firstVisibleMsg = {
                     updateConversationHeaderParams.availabilityStatus =
                         KommunicateConstants.AVAILABILITY_STATUS.ONLINE;
                 } else {
-                    // availabilityStatus = 0 | 1;
-                    // connected == false ? offline : availabilityStatus == 1 ? online :away
-
-                    updateConversationHeaderParams.availabilityStatus = data.connected
-                        ? KommunicateConstants.AVAILABILITY_STATUS.ONLINE
-                        : KommunicateConstants.AVAILABILITY_STATUS.OFFLINE;
-
-                    if (data.availabilityStatus == KommunicateConstants.AGENT_STATUS.away) {
-                        updateConversationHeaderParams.availabilityStatus =
-                            KommunicateConstants.AVAILABILITY_STATUS.AWAY;
-                    }
-
                     genAiService.enableTextArea(true);
                     CURRENT_GROUP_DATA.TOKENIZE_RESPONSE = false; // when assigned to agent
                 }
