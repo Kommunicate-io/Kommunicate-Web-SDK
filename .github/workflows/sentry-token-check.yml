@@ -1,0 +1,12 @@
+name: Sentry token check
+
+on:
+    pull_request:
+
+jobs:
+    no-sentry-token:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - name: Fail if a Sentry auth token is committed
+              run: sh scripts/check-sentry-token.sh

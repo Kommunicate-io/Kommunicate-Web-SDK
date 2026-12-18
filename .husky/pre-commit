@@ -1,7 +1,8 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-npm run prettify-commit 
+sh scripts/check-sentry-token.sh staged
+npm run prettify-commit
 
 # Ensure tab visibility CSS stays in sync with its SCSS source when relevant files change
 if git diff --cached --name-only | grep -Eq 'webplugin/(scss|css)/.*tab-visibility'; then
