@@ -3681,7 +3681,12 @@ const firstVisibleMsg = {
                         mckNotificationService.clearFlashPageTitleInterval();
                     }
                     if (IS_MCK_TAB_FOCUSED) {
-                        if (MCK_IDLE_TIME_COUNTER < 1 && IS_LOGGED_IN) {
+                        // stompClient is null until the socket is first created (lazy connect on widget open)
+                        if (
+                            MCK_IDLE_TIME_COUNTER < 1 &&
+                            IS_LOGGED_IN &&
+                            window.Applozic.ALSocket.stompClient
+                        ) {
                             window.Applozic.ALSocket.checkConnected(true);
                         }
                         _this.stopIdleTimeCounter();
